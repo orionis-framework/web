@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import localFont from 'next/font/local';
 import Script from 'next/script';
+import { DocumentRoot } from '@/components/document-root';
 import { ThemeProvider } from '@/components/theme-provider';
 import { defaultLocale } from '@/i18n/routing';
 import { getPageMetadata } from '@/lib/site';
@@ -28,11 +29,7 @@ export const metadata: Metadata = getPageMetadata(defaultLocale);
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang={defaultLocale}
-      className={`${titilliumWeb.variable} ${jetBrainsMono.variable}`}
-      suppressHydrationWarning
-    >
+    <DocumentRoot className={`${titilliumWeb.variable} ${jetBrainsMono.variable}`}>
       <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-E63E3G8DZL"
@@ -50,6 +47,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
-    </html>
+    </DocumentRoot>
   );
 }

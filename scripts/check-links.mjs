@@ -64,6 +64,14 @@ for (const [file, html] of documents) {
     ? `${relative.slice(0, -'index.html'.length)}`
     : relative;
   const pageUrl = new URL(`${basePath}${pathname}`, origin);
+  const rootTag = html.match(/<html\b[^>]*>/i)?.[0] ?? '';
+  const language = rootTag.match(/\slang=["']([^"']+)["']/i)?.[1];
+  const expectedLanguage = pathname.startsWith('/es/') ? 'es' : 'en';
+  if (language !== expectedLanguage) {
+    failures.push(
+      `${relative}: expected <html lang="${expectedLanguage}">, got ${language ?? 'none'}`,
+    );
+  }
 
   for (const match of html.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) {
     const reference = decodeAttribute(match[1]);
