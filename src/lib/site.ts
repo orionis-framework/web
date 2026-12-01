@@ -27,6 +27,7 @@ export const site = {
 export type DocumentationPage =
   | 'getting-started'
   | 'getting-started/installation'
+  | 'http/client'
   | 'contribute/guide'
   | 'contribute/contributors';
 
@@ -54,12 +55,12 @@ const metadataContent: Record<Locale, { title: string; description: string }> = 
   en: {
     title: 'Orionis Framework | Async-First Python, Powered by Rust',
     description:
-      'Build Python applications with Orionis: Rust-powered HTTP, ASGI/RSGI, WebSockets, SSE, realtime hubs, async ORM, queues, cache and native MCP.',
+      'Build Python APIs with Granian, call external services with an async HTTP client, stream realtime events and share an ORM, queues, cache and MCP tools.',
   },
   es: {
     title: 'Orionis Framework | Python Async-First con motor Rust',
     description:
-      'Crea aplicaciones Python con Orionis: HTTP sobre Rust, ASGI/RSGI, WebSockets, SSE, realtime, ORM as\u00edncrono, queues, cach\u00e9 y MCP nativo.',
+      'Crea APIs Python con Granian, conecta servicios con un cliente HTTP asíncrono y combina eventos en tiempo real, ORM, colas, caché y herramientas MCP.',
   },
 };
 
@@ -104,6 +105,7 @@ export function getPageMetadata(
       'Granian',
       'ASGI',
       'RSGI',
+      'HTTP client',
       'WebSockets',
       'SSE',
       'ORM',

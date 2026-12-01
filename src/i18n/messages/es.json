@@ -121,7 +121,7 @@
       "eyebrow": "El framework Python async-first completo",
       "taglineFirst": "Deja de ensamblar.",
       "taglineSecond": "Empieza a crear.",
-      "description": "HTTP, realtime, datos e IA. Toda la arquitectura para tu próxima gran aplicación Python.",
+      "description": "Crea APIs en Python, llama a servicios externos y envía actualizaciones en tiempo real. La misma aplicación gestiona tus datos, trabajos en segundo plano y herramientas MCP.",
       "docsCta": "Documentación",
       "githubCta": "GitHub",
       "starCta": "Dar Estrella",
@@ -184,6 +184,7 @@
       "copied": "Copiado",
       "labels": {
         "http": "HTTP",
+        "httpClient": "Cliente HTTP",
         "orm": "ORM",
         "queues": "Jobs",
         "mcp": "MCP",
@@ -208,6 +209,13 @@
           "description": "El contenedor resuelve los servicios de cada ejecución."
         }
       }
+    },
+    "httpClient": {
+      "eyebrow": "Orionis 1.10.0 · Cliente HTTP asíncrono",
+      "title": "Llama a APIs externas desde controladores y jobs.",
+      "description": "Selecciona un cliente por nombre y declara su origen HTTPS permitido. Orionis reutiliza conexiones y limita la duración, la concurrencia y el tamaño de las peticiones y respuestas.",
+      "testing": "Envía búsquedas estructuradas con HTTP QUERY. En las pruebas, Http.fake() registra las llamadas y rechaza peticiones inesperadas sin abrir conexiones.",
+      "guide": "Leer la guía del cliente HTTP"
     },
     "features": {
       "eyebrow": "El framework, conectado",
@@ -259,7 +267,7 @@
       "eyebrow": "Tu próximo proyecto empieza aquí",
       "titleFirst": "Grandes ideas.",
       "titleSecond": "Un framework a su altura.",
-      "description": "Descubre las guías, explora el código y construye sobre una base que conecta todas las partes de tu aplicación."
+      "description": "Elige un proyecto en blanco, la aplicación completa o un stack para páginas renderizadas en el servidor, APIs HTTP, servidores MCP, conexiones en tiempo real o workers en segundo plano."
     },
     "footer": {
       "cosmo": "Conoce a Cosmo",

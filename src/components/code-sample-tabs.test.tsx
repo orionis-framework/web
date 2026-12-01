@@ -139,10 +139,9 @@ describe('code examples', () => {
 });
 
 describe('component catalog', () => {
-  it('provides ten unique examples with translations in both languages', () => {
+  it('provides unique examples with translations in both languages', () => {
     const identifiers = new Set(codeSamples.map((sample) => sample.id));
-    expect(codeSamples).toHaveLength(10);
-    expect(identifiers.size).toBe(10);
+    expect(identifiers.size).toBe(codeSamples.length);
     for (const messages of [englishMessages, spanishMessages]) {
       expect(new Set(Object.keys(messages.Home.examples.labels))).toEqual(identifiers);
     }
@@ -154,7 +153,7 @@ describe('component catalog', () => {
   });
 
   it.each(['python -B reactor', 'orionis'])(
-    'shows all ten generator commands using %s without changing their arguments',
+    'shows each generator command using %s without changing its arguments',
     (runner) => {
       renderCatalog();
       fireEvent.click(screen.getByRole('button', { name: runner }));
@@ -170,9 +169,14 @@ describe('component catalog', () => {
     },
   );
 
-  it('renders and selects the migration and facade examples', () => {
+  it('renders and selects the HTTP client, migration and facade examples', () => {
     renderCatalog();
-    expect(screen.getAllByRole('tab')).toHaveLength(10);
+    expect(screen.getAllByRole('tab')).toHaveLength(codeSamples.length);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'HTTP client' }));
+    expect(screen.getByRole('tabpanel', { name: 'HTTP client' })).toHaveTextContent(
+      'catalog.query("/products", json={"in_stock": True})',
+    );
 
     fireEvent.click(screen.getByRole('tab', { name: 'Migrations' }));
     expect(screen.getByRole('tabpanel', { name: 'Migrations' })).toHaveTextContent(

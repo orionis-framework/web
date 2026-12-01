@@ -121,7 +121,7 @@
       "eyebrow": "The complete async-first Python framework",
       "taglineFirst": "Stop assembling.",
       "taglineSecond": "Start building.",
-      "description": "HTTP, realtime, data and AI. One cohesive foundation for your next great Python application.",
+      "description": "Serve Python APIs, call external services and stream live updates. The same application handles your data, background jobs and MCP tools.",
       "docsCta": "Read the docs",
       "githubCta": "GitHub",
       "starCta": "Star on GitHub",
@@ -184,6 +184,7 @@
       "copied": "Copied",
       "labels": {
         "http": "HTTP",
+        "httpClient": "HTTP client",
         "orm": "ORM",
         "queues": "Jobs",
         "mcp": "MCP",
@@ -208,6 +209,13 @@
           "description": "The container resolves services for each execution."
         }
       }
+    },
+    "httpClient": {
+      "eyebrow": "Orionis 1.10.0 · Async HTTP client",
+      "title": "Call external APIs from controllers and jobs.",
+      "description": "Choose a named client with an allowed HTTPS origin. Orionis reuses connections and enforces deadlines, concurrency limits and body size limits.",
+      "testing": "Send structured searches with HTTP QUERY. In tests, Http.fake() records calls and rejects unexpected requests without opening a connection.",
+      "guide": "Read the HTTP client guide"
     },
     "features": {
       "eyebrow": "The framework, connected",
@@ -259,7 +267,7 @@
       "eyebrow": "Your next project starts here",
       "titleFirst": "Big ideas.",
       "titleSecond": "A framework to match.",
-      "description": "Discover the guides, explore the source and build on a foundation that connects every part of your application."
+      "description": "Choose a blank project, the full application, or a stack for server-rendered pages, HTTP APIs, MCP servers, realtime connections or background workers."
     },
     "footer": {
       "cosmo": "Meet Cosmo",

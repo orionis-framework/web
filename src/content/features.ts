@@ -359,11 +359,13 @@ export const ecosystemFeatures: EcosystemFeature[] = [
     content: {
       en: {
         title: 'Reactor CLI',
-        summary: 'Scaffold components, register commands and run workers from one entry point.',
+        summary:
+          'Generate components, run workers and restore missing files with bootstrap:config. The development server reloads projects in paths with spaces on Windows and Linux.',
       },
       es: {
         title: 'Reactor CLI',
-        summary: 'Genera componentes, registra comandos y ejecuta workers desde un único punto.',
+        summary:
+          'Genera componentes, ejecuta workers y recupera archivos con bootstrap:config. El servidor de desarrollo admite recarga en rutas con espacios en Windows y Linux.',
       },
     },
   },

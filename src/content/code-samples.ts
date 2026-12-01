@@ -24,6 +24,24 @@ class StatusController(BaseController):
         })`,
   },
   {
+    id: 'httpClient',
+    label: 'HTTP client',
+    fileName: 'app/http/controllers/catalog_controller.py',
+    command: 'make:http-controller CatalogController --api',
+    source: 'http_controller.stub',
+    code: `from orionis.http import JSONResponse, response
+from orionis.http.base import BaseController
+from orionis.http.client.contracts.manager import IHttpManager
+
+class CatalogController(BaseController):
+
+    async def index(self, http: IHttpManager) -> JSONResponse:
+        # Configure the catalog HTTPS profile in config/http_client.py.
+        catalog = http.client("catalog").acceptJson()
+        result = await catalog.query("/products", json={"in_stock": True})
+        return response.json(result.throw().json())`,
+  },
+  {
     id: 'orm',
     label: 'ORM',
     fileName: 'app/models/user.py',

@@ -402,6 +402,26 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 <p className="section-description">{translate('features.description')}</p>
               </div>
               <div className="capabilities-grid">
+                <article
+                  id="http-client-capability"
+                  className="feature-callout"
+                  aria-labelledby="http-client-title"
+                >
+                  <div className="feature-callout-copy">
+                    <p className="eyebrow">{translate('httpClient.eyebrow')}</p>
+                    <h3 id="http-client-title">{translate('httpClient.title')}</h3>
+                    <p>{translate('httpClient.description')}</p>
+                    <p>{translate('httpClient.testing')}</p>
+                  </div>
+                  <a
+                    href={documentationUrl(locale, 'http/client')}
+                    hrefLang={locale}
+                    className="button button-primary"
+                  >
+                    {translate('httpClient.guide')}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                </article>
                 {features.map((feature, index) => {
                   const Icon = featureIcons[feature.icon];
                   const content = featureContent(feature, locale);
@@ -467,8 +487,8 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                   );
                 })}
               </div>
-              <aside className="inspector-callout" aria-labelledby="inspector-title">
-                <div className="inspector-callout-copy">
+              <aside className="feature-callout" aria-labelledby="inspector-title">
+                <div className="feature-callout-copy">
                   <p className="eyebrow">{translate('inspector.eyebrow')}</p>
                   <h3 id="inspector-title">Orionis MCP Inspector</h3>
                   <p>{translate('inspector.description')}</p>
