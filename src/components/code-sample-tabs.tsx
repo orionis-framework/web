@@ -4,12 +4,16 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Image from 'next/image';
 import { Terminal } from 'lucide-react';
 import { asset } from '@/lib/asset';
+import type { Locale } from '@/i18n/routing';
+import type { DocumentationPage } from '@/lib/site';
+import { DocumentationLink } from './documentation-link';
 import { CopyCodeButton } from './copy-code-button';
 
 const commandRunners = ['python -B reactor', 'orionis'] as const;
 
 export interface CodeSampleTab {
   id: string;
+  guide: DocumentationPage;
   label: string;
   fileName?: string;
   code: string;
@@ -19,6 +23,8 @@ export interface CodeSampleTab {
 
 interface CodeSampleTabsProps {
   tabs: CodeSampleTab[];
+  locale: Locale;
+  guideLabel: string;
   tabsLabel: string;
   copyLabel: string;
   copiedLabel: string;
@@ -28,6 +34,8 @@ interface CodeSampleTabsProps {
 
 export function CodeSampleTabs({
   tabs,
+  locale,
+  guideLabel,
   tabsLabel,
   copyLabel,
   copiedLabel,
@@ -161,6 +169,14 @@ export function CodeSampleTabs({
           </div>
         </div>
       )}
+      <div className="editor-guide">
+        <DocumentationLink
+          locale={locale}
+          guide={activeTab.guide}
+          label={guideLabel}
+          topic={activeTab.label}
+        />
+      </div>
     </div>
   );
 }

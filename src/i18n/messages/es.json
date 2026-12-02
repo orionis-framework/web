@@ -210,14 +210,8 @@
         }
       }
     },
-    "httpClient": {
-      "eyebrow": "Orionis 1.10.0 · Cliente HTTP asíncrono",
-      "title": "Llama a APIs externas desde controladores y jobs.",
-      "description": "Selecciona un cliente por nombre y declara su origen HTTPS permitido. Orionis reutiliza conexiones y limita la duración, la concurrencia y el tamaño de las peticiones y respuestas.",
-      "testing": "Envía búsquedas estructuradas con HTTP QUERY. En las pruebas, Http.fake() registra las llamadas y rechaza peticiones inesperadas sin abrir conexiones.",
-      "guide": "Leer la guía del cliente HTTP"
-    },
     "features": {
+      "guide": "Leer la documentación",
       "eyebrow": "El framework, conectado",
       "titleFirst": "Una base completa.",
       "titleSecond": "Ventajas en cada capa.",
@@ -284,14 +278,11 @@
       "stars": "estrellas en GitHub",
       "version": "última versión en PyPI",
       "unavailable": "Consultar fuente",
-      "thirdPartyNotices": "Avisos de terceros",
+      "granianLicense": "Licencia de Granian",
       "madeFor": "Async-first. Rust-powered. Open source.",
-      "copyright": "© {year} {name}. Licencia MIT."
+      "copyright": "© 2023 - {year} {name}. Licencia MIT."
     },
     "inspector": {
-      "eyebrow": "De la implementación a la inspección",
-      "description": "Explora tools, recursos y prompts de tu servidor MCP stateless. Valida schemas, ejecuta pruebas seguras y exporta reportes localmente desde el navegador.",
-      "connectionNote": "Se conecta directamente a tu endpoint HTTP. Tu servidor debe permitir el origen del Inspector mediante CORS.",
       "cta": "Abrir Inspector"
     }
   }

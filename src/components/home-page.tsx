@@ -11,6 +11,8 @@ import {
   Check,
   Database,
   FileCog,
+  Send,
+  ScanSearch,
   FlaskConical,
   FolderOpen,
   Gauge,
@@ -34,6 +36,7 @@ import hljs from 'highlight.js/lib/core';
 import python from 'highlight.js/lib/languages/python';
 import { CodeSampleTabs, type CodeSampleTab } from './code-sample-tabs';
 import { ArchitectureScene } from './architecture-scene';
+import { DocumentationLink } from './documentation-link';
 import { ProtocolSwitch } from './protocol-switch';
 import { SiteHeader } from './site-header';
 import { SiteFooter } from './site-footer';
@@ -206,6 +209,8 @@ const featureIcons: Record<IconName, LucideIcon> = {
   key: KeyRound,
   folder: FolderOpen,
   languages: Languages,
+  send: Send,
+  scanSearch: ScanSearch,
 };
 
 export default async function HomePage({ locale }: { locale: Locale }) {
@@ -214,6 +219,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
     getMessages({ locale }),
   ]);
   const features = getFeatures();
+  const guideLabel = translate('features.guide');
   const codeTabs: CodeSampleTab[] = codeSamples.map((sample) => ({
     ...sample,
     label: translate(`examples.labels.${sample.id}`),
@@ -237,10 +243,17 @@ export default async function HomePage({ locale }: { locale: Locale }) {
     { key: 'response', icon: ArrowUpRight },
   ];
   const architectureDetails = [
-    { key: 'scope', icon: Box },
-    { key: 'compile', icon: Gauge },
-    { key: 'contracts', icon: Puzzle },
-  ];
+    { key: 'scope', icon: Box, guide: 'application/container/scopes-and-concurrency' },
+    {
+      key: 'compile',
+      icon: Gauge,
+      guide: {
+        page: 'application/paths-and-caching',
+        anchors: { en: 'bootstrap-disk-cache', es: 'bootstrap-disk-cache' },
+      },
+    },
+    { key: 'contracts', icon: Puzzle, guide: 'application/container/bindings-and-invocation' },
+  ] as const;
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <div lang={locale} className="site-shell">
@@ -375,6 +388,8 @@ export default async function HomePage({ locale }: { locale: Locale }) {
               </div>
               <CodeSampleTabs
                 tabs={codeTabs}
+                locale={locale}
+                guideLabel={guideLabel}
                 tabsLabel={translate('examples.tabsLabel')}
                 copyLabel={translate('examples.copyCode')}
                 copiedLabel={translate('examples.copied')}
@@ -402,26 +417,6 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 <p className="section-description">{translate('features.description')}</p>
               </div>
               <div className="capabilities-grid">
-                <article
-                  id="http-client-capability"
-                  className="feature-callout"
-                  aria-labelledby="http-client-title"
-                >
-                  <div className="feature-callout-copy">
-                    <p className="eyebrow">{translate('httpClient.eyebrow')}</p>
-                    <h3 id="http-client-title">{translate('httpClient.title')}</h3>
-                    <p>{translate('httpClient.description')}</p>
-                    <p>{translate('httpClient.testing')}</p>
-                  </div>
-                  <a
-                    href={documentationUrl(locale, 'http/client')}
-                    hrefLang={locale}
-                    className="button button-primary"
-                  >
-                    {translate('httpClient.guide')}
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                </article>
                 {features.map((feature, index) => {
                   const Icon = featureIcons[feature.icon];
                   const content = featureContent(feature, locale);
@@ -439,7 +434,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                           {String(index + 1).padStart(2, '0')}
                         </span>
                       </div>
-                      <h3>{content.title}</h3>
+                      <h3 id={`${feature.slug}-title`}>{content.title}</h3>
                       <p>{content.summary}</p>
                       {feature.slug === 'http' && (
                         <ProtocolSwitch
@@ -483,23 +478,28 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                           </li>
                         ))}
                       </ul>
+                      <div className="feature-actions">
+                        <DocumentationLink
+                          locale={locale}
+                          guide={feature.guide}
+                          label={guideLabel}
+                          topic={content.tagline}
+                        />
+                        {feature.slug === 'inspector' && (
+                          <a
+                            href={inspectorUrl(locale)}
+                            hrefLang={locale}
+                            className="inspector-link"
+                          >
+                            {translate('inspector.cta')}
+                            <ArrowUpRight size={15} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
                     </article>
                   );
                 })}
               </div>
-              <aside className="feature-callout" aria-labelledby="inspector-title">
-                <div className="feature-callout-copy">
-                  <p className="eyebrow">{translate('inspector.eyebrow')}</p>
-                  <h3 id="inspector-title">Orionis MCP Inspector</h3>
-                  <p>{translate('inspector.description')}</p>
-                  <p className="inspector-note">{translate('inspector.connectionNote')}</p>
-                </div>
-                <a href={inspectorUrl(locale)} hrefLang={locale} className="button button-primary">
-                  <FlaskConical size={18} aria-hidden="true" />
-                  {translate('inspector.cta')}
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </aside>
             </div>
           </section>
 
@@ -535,13 +535,21 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 ))}
               </ol>
               <div className="architecture-details">
-                {architectureDetails.map(({ key, icon: Icon }) => (
+                {architectureDetails.map(({ key, icon: Icon, guide }) => (
                   <article key={key}>
                     <h3>
                       <Icon size={19} aria-hidden="true" />
                       {translate(`architecture.details.${key}.title`)}
                     </h3>
                     <p>{translate(`architecture.details.${key}.description`)}</p>
+                    <div className="feature-actions">
+                      <DocumentationLink
+                        locale={locale}
+                        guide={guide}
+                        label={guideLabel}
+                        topic={translate(`architecture.details.${key}.title`)}
+                      />
+                    </div>
                   </article>
                 ))}
               </div>
@@ -576,6 +584,14 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                       <div>
                         <h3>{content.title}</h3>
                         <p>{content.summary}</p>
+                        <div className="feature-actions">
+                          <DocumentationLink
+                            locale={locale}
+                            guide={feature.guide}
+                            label={guideLabel}
+                            topic={content.title}
+                          />
+                        </div>
                       </div>
                     </article>
                   );

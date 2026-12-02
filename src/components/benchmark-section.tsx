@@ -9,12 +9,19 @@ const source =
   'https://raw.githubusercontent.com/orionis-framework/framework/refs/heads/benchmark-results/http-compare/';
 const evidence =
   'https://github.com/orionis-framework/framework/tree/benchmark-results/http-compare';
+const savedRun = { summary: snapshot, environment, confirmed: false };
 
 export function BenchmarkSection({ locale }: { locale: Locale }) {
   const es = locale === 'es';
-  const [data, setData] = useState({ summary: snapshot, environment });
-  const [fresh, setFresh] = useState(false);
-  const [workers, setWorkers] = useState(1);
+  const [run, setRun] = useState<typeof savedRun | null>(null);
+  const [selectedWorkers, setSelectedWorkers] = useState(1);
+  const labels = es
+    ? {
+        loading: 'Cargando resultados…',
+        ready: 'Explora la ejecución',
+        saved: 'Resultado guardado',
+      }
+    : { loading: 'Loading results…', ready: 'Explore the run', saved: 'Saved result' };
   useEffect(() => {
     const controller = new AbortController();
     let pending = false;
@@ -46,32 +53,37 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
             (r: (typeof snapshot.results)[number]) =>
               typeof r.framework === 'string' &&
               Number.isInteger(r.workers) &&
-              Number.isFinite(r.requests_per_second) &&
-              r.requests_per_second >= 0 &&
-              Number.isFinite(r.mean_latency_ms) &&
-              Number.isFinite(r.p95_latency_ms) &&
-              Number.isFinite(r.errors),
+              (r.status === 'failed' ||
+                (r.status === 'ok' &&
+                  Number.isFinite(r.requests_per_second) &&
+                  r.requests_per_second >= 0 &&
+                  Number.isFinite(r.mean_latency_ms) &&
+                  Number.isFinite(r.p95_latency_ms) &&
+                  Number.isFinite(r.errors))),
           ) ||
           !Number.isFinite(Date.parse(env.recorded_at)) ||
           typeof env.commit !== 'string' ||
           typeof env.cpu !== 'string' ||
-          !env.versions
-        )
-          return;
+          typeof env.python !== 'string' ||
+          !Number.isInteger(env.logical_cpus) ||
+          typeof env.versions?.orionis !== 'string'
+        ) {
+          throw new Error('Invalid benchmark results');
+        }
         if (!controller.signal.aborted) {
-          setData((current) =>
-            Date.parse(env.recorded_at) >= Date.parse(current.environment.recorded_at)
-              ? { summary, environment: env }
-              : current,
-          );
-          setWorkers((current) =>
-            summary.settings.workers.includes(current) ? current : summary.settings.workers[0],
-          );
-          setFresh(true);
+          setRun((current) => {
+            const previous = current ?? savedRun;
+            return Date.parse(env.recorded_at) >= Date.parse(previous.environment.recorded_at)
+              ? { summary, environment: env, confirmed: true }
+              : previous;
+          });
         }
       } catch {
-        if (!controller.signal.aborted) setFresh(false);
-        /* Preserve the last successful result on network failure. */
+        if (!controller.signal.aborted) {
+          setRun((current) =>
+            current?.confirmed ? { ...current, confirmed: false } : (current ?? savedRun),
+          );
+        }
       } finally {
         window.clearTimeout(timer);
         pending = false;
@@ -95,9 +107,14 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
-  const rows = data.summary.results
+  const workerOptions = run?.summary.settings.workers ?? snapshot.settings.workers;
+  const workers = workerOptions.includes(selectedWorkers) ? selectedWorkers : workerOptions[0];
+  const rows = (run?.summary.results ?? [])
     .filter((r) => r.workers === workers && r.status === 'ok')
     .sort((a, b) => b.requests_per_second - a.requests_per_second);
+  const chartRows = run
+    ? rows.map((metrics) => ({ framework: metrics.framework, metrics }))
+    : snapshot.settings.frameworks.map((framework) => ({ framework, metrics: null }));
   const top = rows[0]?.requests_per_second || 1;
   const orionis = rows.find((r) => r.framework.startsWith('orionis'));
   const number = (n: number, digits = 0) =>
@@ -129,21 +146,42 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
       </div>
       <div className="benchmark-panel">
         <div className="benchmark-controls">
-          <span>{es ? 'Explora la ejecución' : 'Explore the run'}</span>
+          <span role="status">
+            {!run ? labels.loading : run.confirmed ? labels.ready : labels.saved}
+            {run && !run.confirmed && (
+              <>
+                {' '}
+                ·{' '}
+                <time dateTime={run.environment.recorded_at}>
+                  {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+                    new Date(run.environment.recorded_at),
+                  )}
+                </time>
+              </>
+            )}
+          </span>
           <div role="group" aria-label="Workers">
-            {data.summary.settings.workers.map((w) => (
+            {workerOptions.map((w) => (
               <button
                 key={w}
                 type="button"
                 aria-pressed={workers === w}
-                onClick={() => setWorkers(w)}
+                disabled={!run}
+                onClick={() => setSelectedWorkers(w)}
               >
                 {w} {w === 1 ? 'worker' : 'workers'}
               </button>
             ))}
           </div>
         </div>
-        <div className="benchmark-layout" aria-live="polite">
+        <noscript>
+          <p className="benchmark-source">
+            <a href="https://github.com/orionis-framework/framework/blob/benchmark-results/http-compare/summary.md">
+              {es ? 'Consultar los resultados del benchmark' : 'Read the benchmark results'}
+            </a>
+          </p>
+        </noscript>
+        <div className="benchmark-layout" aria-live="polite" aria-busy={!run}>
           <div className="benchmark-highlight">
             <span>{orionis ? name(orionis.framework) : 'Orionis'}</span>
             <strong>{orionis ? number(orionis.requests_per_second) : '—'}</strong>
@@ -168,25 +206,25 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
                 ? 'Orionis (ASGI y RSGI) con Granian · FastAPI, Litestar y Starlette con Uvicorn.'
                 : 'Orionis (ASGI and RSGI) with Granian · FastAPI, Litestar and Starlette with Uvicorn.'}
             </p>
-            {rows.map((row) => (
-              <div className="benchmark-row" key={row.framework}>
+            {chartRows.map(({ framework, metrics }) => (
+              <div className="benchmark-row" key={framework}>
                 <div>
-                  <span>{name(row.framework)}</span>
-                  <b>{number(row.requests_per_second)}</b>
+                  <span>{name(framework)}</span>
+                  <b>{metrics ? number(metrics.requests_per_second) : '—'}</b>
                 </div>
                 <div className="benchmark-track">
-                  <div
-                    className={
-                      row.framework.startsWith('orionis')
-                        ? 'benchmark-bar orionis'
-                        : 'benchmark-bar'
-                    }
-                    style={{ width: (row.requests_per_second / top) * 100 + '%' }}
-                  />
+                  {metrics && (
+                    <div
+                      className={
+                        framework.startsWith('orionis') ? 'benchmark-bar orionis' : 'benchmark-bar'
+                      }
+                      style={{ width: (metrics.requests_per_second / top) * 100 + '%' }}
+                    />
+                  )}
                 </div>
                 <small>
-                  P95 {number(row.p95_latency_ms, 2)} ms · {number(row.errors)}{' '}
-                  {es ? 'errores' : 'errors'}
+                  P95 {metrics ? number(metrics.p95_latency_ms, 2) : '—'} ms ·{' '}
+                  {metrics ? number(metrics.errors) : '—'} {es ? 'errores' : 'errors'}
                 </small>
               </div>
             ))}
@@ -196,29 +234,33 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
           <summary>
             {es ? 'Fecha, entorno y metodología' : 'Date, environment and methodology'}
           </summary>
-          <p>
-            {fresh
-              ? es
-                ? 'Datos actualizados'
-                : 'Updated results'
-              : es
-                ? 'Último resultado disponible · actualización sin confirmar'
-                : 'Last available result · update unconfirmed'}{' '}
-            ·{' '}
-            <time dateTime={data.environment.recorded_at}>
-              {new Intl.DateTimeFormat(locale, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-                timeZone: 'UTC',
-              }).format(new Date(data.environment.recorded_at))}{' '}
-              UTC
-            </time>{' '}
-            · {data.environment.commit.slice(0, 7)}
-          </p>
-          <p>
-            Python {data.environment.python} · Orionis {data.environment.versions.orionis} ·{' '}
-            {data.environment.cpu} · {data.environment.logical_cpus} vCPU
-          </p>
+          {run && (
+            <>
+              <p>
+                {run.confirmed
+                  ? es
+                    ? 'Datos actualizados'
+                    : 'Updated results'
+                  : es
+                    ? 'Último resultado disponible · actualización sin confirmar'
+                    : 'Last available result · update unconfirmed'}{' '}
+                ·{' '}
+                <time dateTime={run.environment.recorded_at}>
+                  {new Intl.DateTimeFormat(locale, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                    timeZone: 'UTC',
+                  }).format(new Date(run.environment.recorded_at))}{' '}
+                  UTC
+                </time>{' '}
+                · {run.environment.commit.slice(0, 7)}
+              </p>
+              <p>
+                Python {run.environment.python} · Orionis {run.environment.versions.orionis} ·{' '}
+                {run.environment.cpu} · {run.environment.logical_cpus} vCPU
+              </p>
+            </>
+          )}
           <p>
             {es
               ? 'Mediciones de esta ejecución de CI; el rendimiento depende del entorno y de la carga. Se muestran únicamente resultados completados correctamente. ASGI y RSGI son configuraciones distintas.'

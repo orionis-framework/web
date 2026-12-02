@@ -9,6 +9,7 @@ import spanishMessages from '@/i18n/messages/es.json';
 const tabs: CodeSampleTab[] = [
   {
     id: 'http',
+    guide: 'http/controllers',
     label: 'HTTP',
     fileName: 'controller.py',
     code: 'return response.json({})',
@@ -17,6 +18,7 @@ const tabs: CodeSampleTab[] = [
   },
   {
     id: 'orm',
+    guide: 'orm/models-and-attributes',
     label: 'ORM',
     fileName: 'user.py',
     code: 'class User(Model): pass',
@@ -29,6 +31,8 @@ function renderTabs(sampleTabs = tabs) {
   return render(
     <CodeSampleTabs
       tabs={sampleTabs}
+      locale="en"
+      guideLabel="Read the documentation"
       tabsLabel="Examples"
       copyLabel="Copy code"
       copiedLabel="Copied"
@@ -85,6 +89,19 @@ describe('code examples', () => {
     expect(screen.getByRole('tab', { name: 'ORM' })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'ORM' }), { key: 'ArrowRight' });
     expect(screen.getByRole('tab', { name: 'HTTP' })).toHaveFocus();
+  });
+
+  it('links to the guide for the keyboard-selected example', () => {
+    renderTabs();
+    expect(screen.getByRole('link', { name: 'Read the documentation · HTTP' })).toHaveAttribute(
+      'href',
+      'https://docs.orionis-framework.com/en/http/controllers/',
+    );
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'HTTP' }), { key: 'ArrowRight' });
+    expect(screen.getByRole('link', { name: 'Read the documentation · ORM' })).toHaveAttribute(
+      'href',
+      'https://docs.orionis-framework.com/en/orm/models-and-attributes/',
+    );
   });
 
   it('supports Home and End keys', () => {

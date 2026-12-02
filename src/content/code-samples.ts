@@ -8,6 +8,7 @@ export type SampleDefinition = Omit<CodeSampleTab, 'highlightedCode'> & {
 export const codeSamples: SampleDefinition[] = [
   {
     id: 'http',
+    guide: 'http/controllers',
     label: 'HTTP',
     fileName: 'app/http/controllers/status_controller.py',
     command: 'make:http-controller StatusController --api',
@@ -25,6 +26,7 @@ class StatusController(BaseController):
   },
   {
     id: 'httpClient',
+    guide: 'http-client',
     label: 'HTTP client',
     fileName: 'app/http/controllers/catalog_controller.py',
     command: 'make:http-controller CatalogController --api',
@@ -43,6 +45,7 @@ class CatalogController(BaseController):
   },
   {
     id: 'orm',
+    guide: 'orm/models-and-attributes',
     label: 'ORM',
     fileName: 'app/models/user.py',
     command: 'make:model User',
@@ -66,6 +69,7 @@ async def active_users():
   },
   {
     id: 'queues',
+    guide: 'queues/jobs-and-dispatch',
     label: 'Queues',
     fileName: 'app/jobs/process_invoice.py',
     command: 'make:job ProcessInvoice',
@@ -91,6 +95,7 @@ class ProcessInvoice(BaseJob):
   },
   {
     id: 'mcp',
+    guide: 'mcp/servers-and-routes',
     label: 'MCP',
     fileName: 'app/mcp/servers/orionis_server.py',
     command: 'make:mcp-server OrionisServer',
@@ -109,6 +114,7 @@ class OrionisServer(Server):
   },
   {
     id: 'console',
+    guide: 'console/commands-and-arguments',
     label: 'Console',
     fileName: 'app/console/commands/greet_command.py',
     command: 'make:console-command GreetCommand',
@@ -133,6 +139,7 @@ class GreetCommand(BaseCommand):
   },
   {
     id: 'middleware',
+    guide: 'http/middleware',
     label: 'Middleware',
     fileName: 'app/http/middleware/powered_by.py',
     command: 'make:http-middleware PoweredBy',
@@ -153,6 +160,7 @@ class PoweredBy(BaseMiddleware):
   },
   {
     id: 'mail',
+    guide: 'mail/composing-mail',
     label: 'Mail',
     fileName: 'app/mail/welcome_mail.py',
     command: 'make:mail WelcomeMail',
@@ -172,6 +180,7 @@ class WelcomeMail(Mailable):
   },
   {
     id: 'tests',
+    guide: 'testing/writing-and-running-tests',
     label: 'Tests',
     fileName: 'tests/test_arithmetic.py',
     command: 'make:test TestArithmetic',
@@ -188,6 +197,7 @@ class TestArithmetic(TestCase):
   },
   {
     id: 'migrations',
+    guide: 'database/migrations',
     label: 'Migrations',
     fileName: 'database/migrations/create_scheduler_tasks_table.py',
     command: 'make:database-migration CreateSchedulerTasksTable',
@@ -209,6 +219,7 @@ class CreateSchedulerTasksTable(Migration):
   },
   {
     id: 'facades',
+    guide: 'application/container/facades',
     label: 'Facades',
     fileName: 'app/facades/my_service.py',
     command: 'make:facade MyService --accessor my-service',

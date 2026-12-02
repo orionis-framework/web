@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { CopyCodeButton } from './copy-code-button';
 import { Cosmo } from './cosmo';
+import { FooterCopyright } from './footer-copyright';
 import { ProjectStats } from './project-stats';
 import type { Locale } from '@/i18n/routing';
 import { asset } from '@/lib/asset';
@@ -47,8 +48,9 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
         { label: 'PyPI', href: site.pypi },
         { label: translate('footer.releases'), href: `${site.repo}/releases` },
         {
-          label: translate('footer.thirdPartyNotices'),
+          label: translate('footer.granianLicense'),
           href: asset(site.granian.license),
+          internal: true,
         },
       ],
     },
@@ -162,12 +164,7 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
           ORIONIS<span>.</span>
         </div>
         <div className="footer-bottom">
-          <p>
-            {translate('footer.copyright', {
-              year: new Date().getFullYear(),
-              name: site.author,
-            })}
-          </p>
+          <FooterCopyright buildYear={new Date().getUTCFullYear()} />
           <span>
             <span className="status-mark" aria-hidden="true" />
             {translate('footer.madeFor')}

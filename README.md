@@ -15,7 +15,7 @@ ESLint 10 uses the official Next.js Core Web Vitals and React Hooks plugins dire
 Run `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` to validate changes.
 Run `npm audit` to check the complete dependency tree for known vulnerabilities. `minimatch` is overridden to `^11.0.3` to address GHSA-g3hv-75wg-m249 while the lint dependencies still request v10. ESLint loads the CommonJS entry of `eslint-plugin-import-x` because its ESM entry imports the removed `makeRe` API; the affected `no-internal-modules` rule is not enabled. Remove this workaround when upstream supports minimatch v11.
 The reviewed install scripts for `@parcel/watcher`, `@swc/core`, and `unrs-resolver` are explicitly denied. Supported platforms use their packaged native binaries; optional source-build/download fallbacks are unnecessary for this project.
-After building, run `npm run check:links` to verify exported pages, assets, and anchors. Run `npm run check:links:external` to also check external destinations over HTTP.
+After building, run `npm run check:links` to verify exported pages, assets, and anchors. Run `npm run check:links:external` to also check external destinations over HTTP and confirm that links to sections of the official documentation land on existing anchors.
 Vitest covers code-tab navigation and copying, the ASGI/RSGI selector, project statistics (including partial API failures), and accessible lifecycle navigation without WebGL in both languages.
 
 ## Landing Page

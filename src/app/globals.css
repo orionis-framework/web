@@ -1234,6 +1234,8 @@ button:disabled {
 }
 .capability-card {
   --capability-tone: var(--primary);
+  display: flex;
+  flex-direction: column;
   grid-column: span 2;
   min-width: 0;
   padding: 27px;
@@ -1242,7 +1244,8 @@ button:disabled {
   background: var(--paper);
   transition: border-color 180ms;
 }
-.capability-card:hover {
+.capability-card:hover,
+.capability-card:focus-within {
   border-color: color-mix(in srgb, var(--primary), var(--line-color) 55%);
 }
 .capability-card[data-accent='cyan'] {
@@ -1321,42 +1324,43 @@ button:disabled {
   margin-top: 3px;
   color: var(--capability-tone);
 }
-.feature-callout {
+.feature-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  margin-top: 24px;
-  padding: 30px 32px;
-  border: 1px solid var(--line-color);
-  border-inline-start: 3px solid var(--primary);
-  border-radius: 8px;
-  background: var(--paper);
+  gap: 10px 16px;
+  margin-top: auto;
+  padding-top: 18px;
 }
-.capabilities-grid > .feature-callout {
-  grid-column: 1 / -1;
-  margin-top: 0;
+.guide-button {
+  min-height: 42px;
+  padding: 8px 13px;
+  font-size: 13px;
 }
-.feature-callout-copy {
-  max-width: 740px;
-}
-.feature-callout h3 {
-  margin-top: 8px;
-  color: var(--text);
-  font-size: 25px;
+.inspector-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 42px;
+  color: var(--primary);
+  font-size: 13px;
   font-weight: 600;
 }
-.feature-callout-copy > p:not(.eyebrow) {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
+.inspector-link:hover {
+  text-decoration: underline;
 }
-.feature-callout-copy > .inspector-note {
-  font-size: 12px;
+.architecture-details article,
+.ecosystem-item > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
-.feature-callout > .button {
-  flex: none;
+.ecosystem-item > div {
+  align-self: stretch;
+}
+.editor-guide {
+  padding: 14px 18px;
+  border-top: 1px solid var(--line-color);
 }
 .transport-preview,
 .realtime-preview {
@@ -1919,13 +1923,14 @@ button:disabled {
   }
 }
 
-@media (max-width: 979px) {
-  .feature-callout {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 20px;
-    padding: 24px;
+@media (min-width: 980px) {
+  .capability-card:nth-child(3n):nth-last-child(2),
+  .capability-card:nth-child(3n):nth-last-child(2) + .capability-card {
+    grid-column: span 3;
   }
+}
+
+@media (max-width: 979px) {
   .desktop-nav {
     display: none;
   }
@@ -2646,6 +2651,15 @@ button:disabled {
   gap: 32px;
   padding: 20px;
   align-items: center;
+}
+.benchmark-source {
+  padding: 12px 20px;
+}
+@media (scripting: none) {
+  .benchmark-controls,
+  .benchmark-layout {
+    display: none;
+  }
 }
 .benchmark-highlight {
   display: flex;

@@ -1,0 +1,99 @@
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import environment from '@/content/benchmark-environment.json';
+import snapshot from '@/content/benchmark-summary.json';
+import { BenchmarkSection } from './benchmark-section';
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const newerEnvironment = {
+  ...environment,
+  recorded_at: new Date(Date.parse(environment.recorded_at) + 60_000).toISOString(),
+};
+
+function lookup(summary: unknown = snapshot, metadata: unknown = newerEnvironment) {
+  return (url: string) =>
+    Promise.resolve(Response.json(url.includes('/summary.json') ? summary : metadata));
+}
+
+function metric() {
+  return document.querySelector('.benchmark-highlight strong')?.textContent;
+}
+
+describe('HTTP benchmark', () => {
+  it('renders the same loading panel on the server and client until the run and environment arrive', async () => {
+    const server = new DOMParser().parseFromString(
+      renderToString(<BenchmarkSection locale="en" />),
+      'text/html',
+    );
+    expect(server.querySelector('[role="status"]')?.textContent).toBe('Loading results…');
+    expect(server.querySelector('.benchmark-highlight strong')?.textContent).toBe('—');
+    for (const value of server.querySelectorAll('.benchmark-row b')) {
+      expect(value.textContent).toBe('—');
+    }
+    let release!: (response: Response) => void;
+    const metadata = new Promise<Response>((resolve) => {
+      release = resolve;
+    });
+    const updated = {
+      ...snapshot,
+      results: snapshot.results.map((row) => ({ ...row, requests_per_second: 41000 })),
+    };
+    vi.stubGlobal('fetch', (url: string) =>
+      url.includes('/environment.json') ? metadata : Promise.resolve(Response.json(updated)),
+    );
+    render(<BenchmarkSection locale="en" />);
+    expect(metric()).toBe('—');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading results…');
+    const initialRows = document.querySelectorAll('.benchmark-row').length;
+    await act(async () => {
+      release(Response.json(newerEnvironment));
+    });
+    expect(metric()).toBe('41,000');
+    expect(document.querySelectorAll('.benchmark-row')).toHaveLength(initialRows);
+    expect(screen.getByRole('status')).toHaveTextContent('Explore the run');
+  });
+
+  it('identifies the dated saved run when the first lookup is invalid and recovers on reconnect', async () => {
+    const fetchMock = vi.fn(lookup({}));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<BenchmarkSection locale="es" />);
+    const status = screen.getByRole('status');
+    await waitFor(() => expect(status).toHaveTextContent('Resultado guardado'));
+    expect(status.querySelector('time')).toHaveAttribute('datetime', environment.recorded_at);
+    expect(metric()).toMatch(/\d/);
+    fetchMock.mockImplementation(lookup());
+    fireEvent(window, new Event('online'));
+    await waitFor(() => expect(status).toHaveTextContent('Explora la ejecución'));
+  });
+
+  it('keeps the selected worker and measured results through errors and ignores older runs', async () => {
+    const fetchMock = vi.fn(lookup());
+    vi.stubGlobal('fetch', fetchMock);
+    render(<BenchmarkSection locale="en" />);
+    const status = screen.getByRole('status');
+    await waitFor(() => expect(status).toHaveTextContent('Explore the run'));
+    const controls = within(screen.getByRole('group', { name: 'Workers' }));
+    const worker = controls.getByRole('button', { name: '2 workers' });
+    fireEvent.click(worker);
+    const selectedMetric = metric();
+    fetchMock.mockRejectedValue(new TypeError('offline'));
+    fireEvent(window, new Event('focus'));
+    await waitFor(() => expect(status).toHaveTextContent('Saved result'));
+    expect(status.querySelector('time')).toHaveAttribute('datetime', newerEnvironment.recorded_at);
+    expect(metric()).toBe(selectedMetric);
+
+    fetchMock.mockImplementation(
+      lookup({ ...snapshot, settings: { ...snapshot.settings, workers: [1] } }, environment),
+    );
+    await act(async () => {
+      fireEvent(window, new Event('online'));
+    });
+    expect(worker).toHaveAttribute('aria-pressed', 'true');
+    expect(metric()).toBe(selectedMetric);
+  });
+});

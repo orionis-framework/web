@@ -6,7 +6,7 @@ const origin = 'https://orionis-framework.com';
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH?.trim() || '').replace(/\/$/, '');
 const checkExternal = process.argv.includes('--external');
 const failures = [];
-const externalUrls = new Set();
+const externalUrls = new Map();
 const documents = new Map();
 let localReferences = 0;
 
@@ -44,6 +44,14 @@ async function targetFile(pathname) {
     }
   }
   return null;
+}
+
+function anchorIds(html) {
+  return new Set(
+    Array.from(html.matchAll(/\sid\s*=\s*["']([^"']+)["']/gi), (match) =>
+      decodeAttribute(match[1]),
+    ),
+  );
 }
 
 let files;
@@ -88,8 +96,12 @@ for (const [file, html] of documents) {
       continue;
     }
     if (url.origin !== origin) {
+      const fragment = url.hash;
       url.hash = '';
-      externalUrls.add(url.href);
+      if (!externalUrls.has(url.href)) externalUrls.set(url.href, new Set());
+      if (fragment && url.origin === 'https://docs.orionis-framework.com') {
+        externalUrls.get(url.href).add(fragment);
+      }
       continue;
     }
 
@@ -101,10 +113,8 @@ for (const [file, html] of documents) {
     }
     if (url.hash && documents.has(target)) {
       const fragment = decodeURIComponent(url.hash.slice(1));
-      const ids = [...documents.get(target).matchAll(/\bid=["']([^"']+)["']/g)].map((id) =>
-        decodeAttribute(id[1]),
-      );
-      if (!ids.includes(fragment)) failures.push(`${relative}: missing anchor ${reference}`);
+      if (!anchorIds(documents.get(target)).has(fragment))
+        failures.push(`${relative}: missing anchor ${reference}`);
     }
   }
 }
@@ -114,11 +124,20 @@ if (checkExternal) {
   await Promise.all(
     Array.from({ length: Math.min(4, pending.length) }, async () => {
       while (pending.length) {
-        const url = pending.pop();
+        const [url, fragments] = pending.pop();
         try {
           const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
-          await response.body?.cancel();
-          if (!response.ok) failures.push(`${url}: HTTP ${response.status}`);
+          if (response.ok && fragments.size) {
+            const ids = anchorIds(await response.text());
+            for (const fragment of fragments) {
+              if (!ids.has(decodeURIComponent(fragment.slice(1)))) {
+                failures.push(`${url}${fragment}: missing documentation anchor`);
+              }
+            }
+          } else {
+            await response.body?.cancel();
+            if (!response.ok) failures.push(`${url}: HTTP ${response.status}`);
+          }
         } catch (error) {
           failures.push(`${url}: ${error.message}`);
         }

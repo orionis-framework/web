@@ -27,16 +27,55 @@ export const site = {
 export type DocumentationPage =
   | 'getting-started'
   | 'getting-started/installation'
-  | 'http/client'
+  | 'application/container'
+  | 'application/container/bindings-and-invocation'
+  | 'application/container/facades'
+  | 'application/container/scopes-and-concurrency'
+  | 'application/paths-and-caching'
+  | 'authentication'
+  | 'cache'
+  | 'console'
+  | 'console/commands-and-arguments'
+  | 'console/task-scheduling'
+  | 'cryptography/hashing'
+  | 'database/migrations'
+  | 'http'
+  | 'http-client'
+  | 'http/controllers'
+  | 'http/middleware'
+  | 'localization'
+  | 'logging/configuration'
+  | 'mail'
+  | 'mail/composing-mail'
+  | 'mcp'
+  | 'mcp/servers-and-routes'
+  | 'mcp/testing'
+  | 'orm'
+  | 'orm/models-and-attributes'
+  | 'queues'
+  | 'queues/jobs-and-dispatch'
+  | 'realtime'
+  | 'realtime/hubs-and-methods'
+  | 'sessions'
+  | 'storage'
+  | 'testing'
+  | 'testing/writing-and-running-tests'
+  | 'validation'
+  | 'views'
   | 'contribute/guide'
   | 'contribute/contributors';
+
+export type DocumentationGuide =
+  DocumentationPage | { page: DocumentationPage; anchors: Record<Locale, string> };
 
 /** Use current documentation routes consistently across navigation and calls to action. */
 export function documentationUrl(
   locale: Locale,
-  page: DocumentationPage = 'getting-started',
+  guide: DocumentationGuide = 'getting-started',
 ): string {
-  return `${site.docs}/${locale}/${page}/`;
+  const page = typeof guide === 'string' ? guide : guide.page;
+  const anchor = typeof guide === 'string' ? '' : `#${guide.anchors[locale]}`;
+  return `${site.docs}/${locale}/${page}/${anchor}`;
 }
 
 /** Open the Inspector in the same language as the official site. */

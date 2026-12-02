@@ -210,14 +210,8 @@
         }
       }
     },
-    "httpClient": {
-      "eyebrow": "Orionis 1.10.0 · Async HTTP client",
-      "title": "Call external APIs from controllers and jobs.",
-      "description": "Choose a named client with an allowed HTTPS origin. Orionis reuses connections and enforces deadlines, concurrency limits and body size limits.",
-      "testing": "Send structured searches with HTTP QUERY. In tests, Http.fake() records calls and rejects unexpected requests without opening a connection.",
-      "guide": "Read the HTTP client guide"
-    },
     "features": {
+      "guide": "Read the documentation",
       "eyebrow": "The framework, connected",
       "titleFirst": "A complete foundation.",
       "titleSecond": "An advantage at every layer.",
@@ -284,14 +278,11 @@
       "stars": "GitHub stars",
       "version": "latest release on PyPI",
       "unavailable": "View source",
-      "thirdPartyNotices": "Third-party notices",
+      "granianLicense": "Granian license",
       "madeFor": "Async-first. Rust-powered. Open source.",
-      "copyright": "© {year} {name}. MIT License."
+      "copyright": "© 2023 - {year} {name}. MIT License."
     },
     "inspector": {
-      "eyebrow": "From implementation to inspection",
-      "description": "Explore tools, resources and prompts on your stateless MCP server. Validate schemas, run safe tests and export reports locally, right in your browser.",
-      "connectionNote": "Connects directly to your HTTP endpoint. Your server must allow the Inspector origin through CORS.",
       "cta": "Open Inspector"
     }
   }
