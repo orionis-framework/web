@@ -5,6 +5,7 @@ import { createReactorCore } from './reactor-core';
 import { createReactorNetwork } from './reactor-network';
 import { lifecycleSequence, phaseDuration } from './lifecycle';
 import {
+  boardView,
   clampSceneZoom,
   fitSceneDistance,
   MAX_SCENE_ZOOM,
@@ -20,13 +21,19 @@ export interface ReactorSettings {
   zoom: number;
 }
 
+export interface BoardAppearance {
+  fontFamily: string;
+  cyan: string;
+  gold: string;
+}
+
 interface ReactorSceneOptions {
   canvas: HTMLCanvasElement;
   host: HTMLDivElement;
-  dark: boolean;
   settings: ReactorSettings;
   timeline: { current: number };
   onPhase: (phase: number) => void;
+  onPhaseProgress: (fraction: number) => void;
   onReducedMotion: () => void;
   onContextLost: () => void;
   onZoom: (zoom: number) => void;
@@ -36,10 +43,10 @@ interface ReactorSceneOptions {
 export function createReactorScene({
   canvas,
   host,
-  dark,
   settings,
   timeline,
   onPhase,
+  onPhaseProgress,
   onReducedMotion,
   onContextLost,
   onZoom,
@@ -94,7 +101,7 @@ export function createReactorScene({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, host.clientWidth < 500 ? 1.5 : 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1;
+    renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -108,93 +115,63 @@ export function createReactorScene({
     const environment = pmrem.fromScene(room, 0.035, 0.1, 100, { size: 128 });
     cleanups.push(() => environment.dispose());
     scene.environment = environment.texture;
-    scene.environmentIntensity = dark ? 0.7 : 0.85;
+    scene.environmentIntensity = 0.64;
 
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    const viewDirection = new THREE.Vector3(6.5, 6.5, 14).normalize();
+    const camera = new THREE.PerspectiveCamera(boardView.fov, 1, 0.1, 100);
+    const viewDirection = new THREE.Vector3(...boardView.direction).normalize();
     const controls = new OrbitControls(camera, canvas);
     cleanups.push(() => controls.dispose());
-    controls.target.set(0, -0.15, 0);
+    controls.target.set(...boardView.target);
     controls.enablePan = false;
     controls.enableZoom = true;
     controls.zoomSpeed = 0.7;
     controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
     controls.enableDamping = false;
     controls.rotateSpeed = 0.55;
-    controls.minPolarAngle = 0.4;
-    controls.maxPolarAngle = 1.22;
+    controls.minPolarAngle = 0.25;
+    controls.maxPolarAngle = 1.15;
     controls.minAzimuthAngle = -0.65;
-    controls.maxAzimuthAngle = 1.35;
+    controls.maxAzimuthAngle = 0.85;
 
-    scene.add(new THREE.HemisphereLight(0xcbeaff, dark ? 0x10233b : 0x8b9eaf, 1.45));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+    scene.add(new THREE.HemisphereLight(0xd5ebfb, 0x18273b, 1.05));
+    const keyLight = new THREE.DirectionalLight(0xfff1d8, 2.6);
     keyLight.position.set(-5, 10, 7);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     Object.assign(keyLight.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
-    keyLight.shadow.normalBias = 0.035;
+    keyLight.shadow.normalBias = 0.015;
     scene.add(keyLight);
-    const rim = new THREE.DirectionalLight(0xb1e9ff, 1.8);
+    const rim = new THREE.DirectionalLight(0x8acaf1, 2.2);
     rim.position.set(5, 5, -6);
     scene.add(rim);
-    const fill = new THREE.DirectionalLight(0xd1e8ff, 1.3);
+    const fill = new THREE.DirectionalLight(0xd1e8ff, 0.85);
     fill.position.set(5, 2, 8);
     scene.add(fill);
 
-    const root = new THREE.Group();
-    scene.add(root);
-    const fontFamily = getComputedStyle(host).getPropertyValue('--font-titillium-web').trim();
-    const core = createReactorCore(THREE, { dark, fontFamily });
-    core.group.scale.set(1.1, 1.08, 1.1);
-    root.add(core.group);
-    const network = createReactorNetwork(THREE, { dark, fontFamily });
-    root.add(network.group);
+    const style = getComputedStyle(host);
+    const appearance: BoardAppearance = {
+      fontFamily: style.getPropertyValue('--font-titillium-web').trim(),
+      cyan: style.getPropertyValue('--cyan').trim(),
+      gold: style.getPropertyValue('--gold').trim(),
+    };
+    const core = createReactorCore(THREE, appearance);
+    const network = createReactorNetwork(THREE, appearance);
+    const board = new THREE.Group();
+    board.add(core.group, network.group);
+    scene.add(board);
 
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(60, 60),
-      new THREE.ShadowMaterial({ opacity: dark ? 0.23 : 0.12 }),
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -2;
-    floor.receiveShadow = true;
-    scene.add(floor);
-
-    // A sparse constellation traces the volume around the suspended processor.
-    const particlePositions = new Float32Array(54 * 3);
-    for (let index = 0; index < 54; index++) {
-      const angle = index * 2.399963;
-      const radius = 2.1 + ((index * 17) % 19) / 13;
-      particlePositions[index * 3] = Math.cos(angle) * radius;
-      particlePositions[index * 3 + 1] = -0.75 + ((index * 7) % 23) / 7;
-      particlePositions[index * 3 + 2] = Math.sin(angle) * radius;
-    }
-    const particles = new THREE.Points(
-      new THREE.BufferGeometry().setAttribute(
-        'position',
-        new THREE.BufferAttribute(particlePositions, 3),
-      ),
-      new THREE.PointsMaterial({
-        color: dark ? '#74dfff' : '#448bb0',
-        size: 0.027,
-        transparent: true,
-        opacity: 0.65,
-        depthWrite: false,
-      }),
-    );
-    root.add(particles);
-
-    let elapsed = 0;
+    let turntableTime = 0;
+    let turntableEnabled = true;
     let previousTime = 0;
+    let lastProgressPercent = -1;
     let lastPaint = 0;
     let visible = true;
     let interacting = false;
     let expansion = settings.expanded ? 1 : 0;
-    let settleFrames = 0;
     let firstFrameRendered = false;
 
-    function requestDraw(settle = false) {
+    function requestDraw() {
       if (disposed) return;
-      if (settle) settleFrames = settings.reducedMotion ? 0 : 40;
       if (!frameId && visible && document.visibilityState !== 'hidden')
         frameId = requestAnimationFrame(render);
     }
@@ -210,12 +187,16 @@ export function createReactorScene({
         frameId = requestAnimationFrame(render);
         return;
       }
-      const delta = previousTime ? THREE.MathUtils.clamp((time - previousTime) / 1000, 0, 0.08) : 0;
-      previousTime = time;
+      const delta = previousTime ? (time - previousTime) / 1000 : 0;
+      previousTime = playing ? time : 0;
+      const paintDelta = (time - lastPaint) / 1000;
       lastPaint = time;
       if (playing) {
-        elapsed += delta;
         timeline.current += delta;
+        if (turntableEnabled) {
+          turntableTime += delta;
+          board.rotation.y = boardView.sweepAngle * Math.sin(turntableTime * 0.45);
+        }
         const phase =
           lifecycleSequence[
             Math.floor(timeline.current / phaseDuration) % lifecycleSequence.length
@@ -225,21 +206,24 @@ export function createReactorScene({
           onPhase(phase);
         }
       }
+      const progressPercent = Math.floor(((timeline.current / phaseDuration) % 1) * 100);
+      if (progressPercent !== lastProgressPercent) {
+        lastProgressPercent = progressPercent;
+        onPhaseProgress(progressPercent / 100);
+      }
+      const targetExpansion = Number(settings.expanded);
       expansion = settings.reducedMotion
-        ? Number(settings.expanded)
-        : THREE.MathUtils.lerp(expansion, Number(settings.expanded), 0.13);
-      root.rotation.y = Math.sin(elapsed * 0.13) * 0.045;
-      core.update(elapsed, settings.phase, expansion, settings.reducedMotion);
-      network.update(elapsed, settings.phase, expansion, settings.reducedMotion);
-      particles.rotation.y = elapsed * 0.025;
-      particles.visible = settings.phase !== 4;
+        ? targetExpansion
+        : THREE.MathUtils.damp(expansion, targetExpansion, 9, Math.min(paintDelta, 0.1));
+      if (Math.abs(expansion - targetExpansion) < 0.001) expansion = targetExpansion;
+      core.update(timeline.current, settings.phase, expansion, settings.reducedMotion);
+      network.update(timeline.current, settings.phase, expansion, settings.reducedMotion);
       renderer.render(scene, camera);
       if (!firstFrameRendered) {
         firstFrameRendered = true;
         onReady();
       }
-      if (playing || settleFrames-- > 0) frameId = requestAnimationFrame(render);
-      else previousTime = 0;
+      if (playing || expansion !== targetExpansion) frameId = requestAnimationFrame(render);
     }
 
     let initializedCamera = false;
@@ -301,6 +285,8 @@ export function createReactorScene({
     });
     controls.addEventListener('start', () => {
       interacting = true;
+      turntableEnabled = false;
+      previousTime = 0;
     });
     controls.addEventListener('end', () => {
       interacting = false;
@@ -327,10 +313,13 @@ export function createReactorScene({
     updateMotion();
     resize();
     return {
-      draw: () => requestDraw(true),
+      draw: requestDraw,
       reset: () => {
         settings.zoom = 1;
-        controls.target.set(0, -0.15, 0);
+        turntableTime = 0;
+        board.rotation.y = 0;
+        turntableEnabled = true;
+        controls.target.set(...boardView.target);
         camera.position.copy(controls.target).addScaledVector(viewDirection, fitDistance);
         controls.update();
         onZoom(1);

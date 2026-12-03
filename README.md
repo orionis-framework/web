@@ -21,10 +21,10 @@ Vitest covers code-tab navigation and copying, the ASGI/RSGI selector, project s
 ## Landing Page
 
 The English and Spanish routes are `/en/` and `/es/`. The landing follows the official Orionis API and documentation design tokens.
-The Three.js hero is a procedural Orionis reactor using the site's navy, blue, cyan, and yellow palette: machined hexagonal layers, a suspended four-point star, gyroscopic rings, six detailed docks, and optical request/response flows. Component names are integrated directly into the model's plaques. Visitors can rotate, zoom from 72% to 185% with buttons, the mouse wheel, or a two-finger pinch, and reset the framing to 100%. Studio lighting and physical materials require no remote textures or model assets. Five selectable lifecycle stages distinguish process startup, repeated request/response scopes, and shutdown. Pause, layer separation, reduced motion, and the no-WebGL fallback remain available. Rendering stops while paused, offscreen, or in a hidden tab, with a lower frame rate and pixel ratio on small screens.
-The viewer reserves its layout during initialization and reveals only the final 3D scene after its first rendered frame. No alternate diagram is displayed while loading; browsers without WebGL receive a short localized message while the lifecycle controls remain usable.
+The Three.js hero shows the Orionis processor and six modules on a graphite circuit board. The processor assembles during bootstrap. Signals travel along the board in the site's cyan for requests and gold for responses. Visitors can rotate the board, separate its layers, zoom from 72% to 185%, pause playback and select any of the five lifecycle stages. The geometry and textures are generated locally. Rendering stops while paused, offscreen, or in a hidden tab, with a lower frame rate and pixel ratio on small screens.
+The viewer reserves its layout until the first frame. Reduced motion pauses autoplay. Browsers without WebGL display a local image of the board and retain the manual lifecycle controls.
 The capability content is based on the framework package READMEs. Code examples adapt the official Reactor stubs and show their generator commands.
-The examples cover HTTP controllers, the outbound HTTP client, ORM, jobs, MCP servers, commands, middleware, mail, tests, migrations, and facades. The outbound example requires a `catalog` profile for an allowed HTTPS origin that accepts HTTP QUERY. The landing links to the configuration and testing guide in each language. The ORM query belongs to an async function; running it requires a configured Orionis application and database.
+The examples cover HTTP controllers, the outbound HTTP client, realtime hubs, WebSockets, SSE, ORM, cache, jobs, MCP servers, commands, middleware, mail, tests, migrations, and facades. A separate Inertia preview shows the planned frontend integration in Vue, React and Svelte. The outbound example requires a `catalog` profile for an allowed HTTPS origin that accepts HTTP QUERY. The landing links to the configuration and testing guide in each language. The ORM query runs inside an async function in a configured Orionis application with a database.
 The footer creates Orionis projects with `uvx --from orionis-installer orionis new`.
 
 Titillium Web and JetBrains Mono are bundled locally in `src/app/fonts`; their OFL licenses are included in `public/licenses` and the static export. No font CDN is required at build time or in the browser.
@@ -39,7 +39,7 @@ Keep `/robots.txt`, `/sitemap.xml`, `/en/`, and `/es/` publicly accessible over 
 
 ## Third-Party Assets
 
-The Granian logo identifies the upstream HTTP server without implying endorsement. The displayed `public/images/brands/granian.png` is trimmed and resized without changing its colors.
+The HTTP diagram links to Granian, the upstream HTTP server.
 The upstream BSD-3-Clause notice is preserved in `public/licenses/granian-BSD-3-Clause.txt` and linked from the footer.
 
 ## Static Deployment

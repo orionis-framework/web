@@ -98,12 +98,14 @@
       "architecture": "Architecture",
       "examples": "Code",
       "ecosystem": "Ecosystem",
+      "sponsors": "Sponsors",
       "docs": "Docs",
       "capabilities": "Capabilities",
       "menuFeatures": "HTTP, realtime, data and AI on one foundation.",
       "menuArchitecture": "A clear journey for every request.",
       "menuExamples": "Components built from Reactor stubs.",
       "menuEcosystem": "The tools that complete your application.",
+      "menuSponsors": "Support Orionis development through sponsorship.",
       "openMenu": "Open navigation",
       "closeMenu": "Close navigation",
       "skip": "Skip to content",
@@ -128,7 +130,8 @@
       "engine": "Rust-powered. Async by design."
     },
     "scene": {
-      "description": "Orionis lifecycle in 3D: process bootstrap and startup, requests and responses in their own scope, then shutdown. HTTP, realtime and MCP connect to the service container and kernel on Granian.",
+      "title": "Orionis architecture",
+      "description": "Orionis circuit board in 3D. The central processor brings together Granian, the kernel and the service container. Traces connect it to HTTP, Realtime, MCP, ORM, cache and queues.",
       "pause": "Pause animation",
       "play": "Play animation",
       "expand": "Separate layers",
@@ -137,7 +140,7 @@
       "zoomIn": "Zoom in on model",
       "zoomOut": "Zoom out of model",
       "resetZoom": "Reset zoom to 100%",
-      "unavailable": "The 3D viewer is unavailable in this browser. You can explore the lifecycle below.",
+      "unavailable": "Static view · Select a stage to explore the lifecycle.",
       "lifecycle": "Application lifecycle",
       "interact": "Drag to rotate · Scroll or pinch to zoom",
       "steps": {
@@ -178,14 +181,25 @@
       "titleSecond": "Unmistakably Python.",
       "description": "Clear classes, type annotations and well-defined responsibilities. Reactor generators give every component a consistent starting point.",
       "tabsLabel": "Orionis component examples",
+      "explorer": "Explorer",
+      "lines": "Lines",
       "copyCode": "Copy code",
       "copyCommand": "Copy command",
       "commandRunner": "Creation command",
+      "inertiaPreview": {
+        "status": "Coming soon",
+        "announcement": "Soon you can use Vue, React or Svelte with Orionis.",
+        "framework": "Frontend framework"
+      },
       "copied": "Copied",
       "labels": {
         "http": "HTTP",
         "httpClient": "HTTP client",
+        "realtime": "Realtime",
+        "websocket": "WebSocket",
+        "sse": "SSE",
         "orm": "ORM",
+        "cache": "Cache",
         "queues": "Jobs",
         "mcp": "MCP",
         "console": "CLI",
@@ -193,7 +207,8 @@
         "mail": "Mail",
         "tests": "Tests",
         "migrations": "Migrations",
-        "facades": "Facades"
+        "facades": "Facades",
+        "inertia": "Inertia"
       },
       "points": {
         "types": {
@@ -216,10 +231,15 @@
       "titleSecond": "An advantage at every layer.",
       "description": "From your first endpoint to background work and AI clients. Components designed to share contracts, configuration and application lifecycles."
     },
+    "realtimeDiagram": {
+      "label": "Clients communicate with the hub, which sends events to members of a group.",
+      "clients": "Clients",
+      "groups": "Groups"
+    },
     "transport": {
       "label": "HTTP server interface",
-      "rsgi": "Granian's native interface, directly connected to its Rust engine.",
-      "asgi": "Interoperability with Granian and the Python ASGI server ecosystem."
+      "rsgi": "Native interface to the Rust engine.",
+      "asgi": "Compatible with Python’s ASGI servers."
     },
     "architecture": {
       "eyebrow": "Clarity by design",
@@ -254,6 +274,12 @@
       "eyebrow": "The pieces that complete your product",
       "title": "And the rest? Already here.",
       "description": "Authentication, mail, files, testing and operational tools. The capabilities a real application needs, integrated into the same architecture."
+    },
+    "sponsors": {
+      "description": "Your sponsorship gives us more time to build Orionis and write its documentation. You can support the project as an individual or through your organization.",
+      "cta": "Become a sponsor",
+      "subject": "Orionis Framework sponsorship",
+      "placeholder": "Your logo here"
     },
     "start": {
       "cosmo": "<link>Meet Cosmo</link>, your companion for building with Orionis.",

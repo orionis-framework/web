@@ -64,6 +64,7 @@ export function SiteHeader({
     architecture: translate('nav.menuArchitecture'),
     examples: translate('nav.menuExamples'),
     ecosystem: translate('nav.menuEcosystem'),
+    sponsors: translate('nav.menuSponsors'),
   };
 
   return (

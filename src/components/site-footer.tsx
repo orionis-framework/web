@@ -49,6 +49,11 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
     {
       label: translate('footer.community'),
       links: [
+        {
+          label: translate('nav.sponsors'),
+          href: `${asset(`/${locale}/`)}#sponsors`,
+          internal: true,
+        },
         { label: translate('footer.cosmo'), href: cosmoUrl, internal: true },
         {
           label: translate('footer.contribute'),

@@ -1,6 +1,5 @@
 import { BenchmarkSection } from './benchmark-section';
 import {
-  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
@@ -16,6 +15,7 @@ import {
   FlaskConical,
   FolderOpen,
   Gauge,
+  Image as ImageIcon,
   Layers,
   Languages,
   KeyRound,
@@ -28,21 +28,24 @@ import {
   Sparkles,
   Star,
   Terminal,
-  UsersRound,
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
 import hljs from 'highlight.js/lib/core';
+import javascript from 'highlight.js/lib/languages/javascript';
 import python from 'highlight.js/lib/languages/python';
+import xml from 'highlight.js/lib/languages/xml';
 import { CodeSampleTabs, type CodeSampleTab } from './code-sample-tabs';
 import { ArchitectureScene } from './architecture-scene';
 import { ProtocolSwitch } from './protocol-switch';
+import { RealtimeDiagram } from './realtime-diagram';
 import { SiteHeader } from './site-header';
 import { SiteFooter } from './site-footer';
 import { Cosmo } from './cosmo';
 import styles from './home-cosmo.module.css';
 import { ecosystemFeatures, featureContent, getFeatures, type IconName } from '@/content/features';
 import { codeSamples } from '@/content/code-samples';
+import { inertiaPreviewFiles } from '@/content/inertia-preview';
 import type { Locale } from '@/i18n/routing';
 import { asset } from '@/lib/asset';
 import { highlightedCodeNodes } from '@/lib/highlighted-code';
@@ -52,6 +55,8 @@ import { getMessages, getTranslations } from 'next-intl/server';
 
 const syntaxHighlighter = hljs.newInstance();
 syntaxHighlighter.registerLanguage('python', python);
+syntaxHighlighter.registerLanguage('javascript', javascript);
+syntaxHighlighter.registerLanguage('xml', xml);
 
 const lightModernControlKeywords = new Set([
   'as',
@@ -228,6 +233,19 @@ export default async function HomePage({ locale }: { locale: Locale }) {
       ),
     ),
   }));
+  codeTabs.push({
+    id: 'inertia',
+    label: translate('examples.labels.inertia'),
+    href: site.inertia,
+    status: translate('examples.inertiaPreview.status'),
+    frameworkLabel: translate('examples.inertiaPreview.framework'),
+    files: inertiaPreviewFiles(translate('examples.inertiaPreview.announcement')).map((file) => ({
+      ...file,
+      highlightedCode: highlightedCodeNodes(
+        syntaxHighlighter.highlight(file.code, { language: file.language }).value,
+      ),
+    })),
+  });
   const examplePoints = [
     { key: 'types', icon: BadgeCheck },
     { key: 'async', icon: Workflow },
@@ -253,28 +271,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
         </a>
         <SiteHeader locale={locale} />
         <main id="main-content" tabIndex={-1}>
-          <section className={`hero-section ${styles.hero}`} aria-labelledby="hero-title">
-            <ArchitectureScene
-              labels={{
-                description: translate('scene.description'),
-                pause: translate('scene.pause'),
-                play: translate('scene.play'),
-                expand: translate('scene.expand'),
-                collapse: translate('scene.collapse'),
-                reset: translate('scene.reset'),
-                zoomIn: translate('scene.zoomIn'),
-                zoomOut: translate('scene.zoomOut'),
-                resetZoom: translate('scene.resetZoom'),
-                unavailable: translate('scene.unavailable'),
-                lifecycle: translate('scene.lifecycle'),
-                interact: translate('scene.interact'),
-                steps: ['bootstrap', 'startup', 'request', 'response', 'shutdown'].map((step) => ({
-                  title: translate(`scene.steps.${step}.title`),
-                  description: translate(`scene.steps.${step}.description`),
-                  scope: translate(`scene.steps.${step}.scope`),
-                })),
-              }}
-            />
+          <section className="hero-section" aria-labelledby="hero-title">
             <div className="page-container hero-inner">
               <div className="hero-copy">
                 <p className="eyebrow">
@@ -332,6 +329,30 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                   <span>Python 3.14+</span>
                 </div>
               </div>
+              <ArchitectureScene
+                labels={{
+                  title: translate('scene.title'),
+                  description: translate('scene.description'),
+                  pause: translate('scene.pause'),
+                  play: translate('scene.play'),
+                  expand: translate('scene.expand'),
+                  collapse: translate('scene.collapse'),
+                  reset: translate('scene.reset'),
+                  zoomIn: translate('scene.zoomIn'),
+                  zoomOut: translate('scene.zoomOut'),
+                  resetZoom: translate('scene.resetZoom'),
+                  unavailable: translate('scene.unavailable'),
+                  lifecycle: translate('scene.lifecycle'),
+                  interact: translate('scene.interact'),
+                  steps: ['bootstrap', 'startup', 'request', 'response', 'shutdown'].map(
+                    (step) => ({
+                      title: translate(`scene.steps.${step}.title`),
+                      description: translate(`scene.steps.${step}.description`),
+                      scope: translate(`scene.steps.${step}.scope`),
+                    }),
+                  ),
+                }}
+              />
             </div>
           </section>
 
@@ -382,6 +403,8 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 locale={locale}
                 guideLabel={translate('examples.guide')}
                 tabsLabel={translate('examples.tabsLabel')}
+                explorerLabel={translate('examples.explorer')}
+                linesLabel={translate('examples.lines')}
                 copyLabel={translate('examples.copyCode')}
                 copiedLabel={translate('examples.copied')}
                 copyCommandLabel={translate('examples.copyCommand')}
@@ -437,29 +460,11 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                         />
                       )}
                       {feature.slug === 'realtime' && (
-                        <div className="realtime-preview" aria-hidden="true">
-                          <div className="realtime-flow">
-                            <span>
-                              <UsersRound size={28} />
-                              Clients
-                            </span>
-                            <ArrowLeftRight size={22} />
-                            <span className="hub-node">
-                              <Radio size={29} />
-                              Hub
-                            </span>
-                            <ArrowLeftRight size={22} />
-                            <span>
-                              <Layers size={28} />
-                              Groups
-                            </span>
-                          </div>
-                          <div className="wire-labels">
-                            <code>@remote</code>
-                            <span>JSON</span>
-                            <span>MessagePack</span>
-                          </div>
-                        </div>
+                        <RealtimeDiagram
+                          label={translate('realtimeDiagram.label')}
+                          clients={translate('realtimeDiagram.clients')}
+                          groups={translate('realtimeDiagram.groups')}
+                        />
                       )}
                       <ul className="capability-bullets">
                         {content.bullets.map((bullet) => (
@@ -563,6 +568,31 @@ export default async function HomePage({ locale }: { locale: Locale }) {
             </div>
           </section>
           <BenchmarkSection locale={locale} />
+          <section
+            id="sponsors"
+            className="sponsors-section section-space"
+            aria-labelledby="sponsors-title"
+          >
+            <div className="page-container sponsors-layout">
+              <div>
+                <h2 id="sponsors-title">{translate('nav.sponsors')}</h2>
+                <p className="section-description">{translate('sponsors.description')}</p>
+                <a
+                  className="button button-primary"
+                  href={`mailto:${site.sponsorshipEmail}?subject=${encodeURIComponent(translate('sponsors.subject'))}`}
+                >
+                  <Mail size={17} aria-hidden="true" />
+                  {translate('sponsors.cta')}
+                </a>
+              </div>
+              <div className="sponsor-card">
+                <span className="sponsor-placeholder">
+                  <ImageIcon size={32} strokeWidth={1.5} aria-hidden="true" />
+                  {translate('sponsors.placeholder')}
+                </span>
+              </div>
+            </div>
+          </section>
         </main>
 
         <SiteFooter locale={locale} showGettingStarted />

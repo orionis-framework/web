@@ -1,12 +1,14 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CodeSampleTabs, type CodeSampleTab } from './code-sample-tabs';
+import { CodeSampleTabs, type CodeSampleTab, type PythonSampleTab } from './code-sample-tabs';
 import { ProtocolSwitch } from './protocol-switch';
 import { codeSamples } from '@/content/code-samples';
+import { inertiaPreviewFiles } from '@/content/inertia-preview';
+import { site } from '@/lib/site';
 import englishMessages from '@/i18n/messages/en.json';
 import spanishMessages from '@/i18n/messages/es.json';
 
-const tabs: CodeSampleTab[] = [
+const tabs: PythonSampleTab[] = [
   {
     id: 'http',
     guide: 'http/controllers',
@@ -27,13 +29,15 @@ const tabs: CodeSampleTab[] = [
   },
 ];
 
-function renderTabs(sampleTabs = tabs) {
+function renderTabs(sampleTabs: CodeSampleTab[] = tabs) {
   return render(
     <CodeSampleTabs
       tabs={sampleTabs}
       locale="en"
       guideLabel="Read the documentation"
       tabsLabel="Examples"
+      explorerLabel="Explorer"
+      linesLabel="Lines"
       copyLabel="Copy code"
       copiedLabel="Copied"
       copyCommandLabel="Copy command"
@@ -43,7 +47,22 @@ function renderTabs(sampleTabs = tabs) {
 }
 
 function renderCatalog() {
-  const catalog = codeSamples.map((sample) => ({ ...sample, highlightedCode: sample.code }));
+  const catalog: CodeSampleTab[] = codeSamples.map((sample) => ({
+    ...sample,
+    highlightedCode: sample.code,
+  }));
+  const preview = englishMessages.Home.examples.inertiaPreview;
+  catalog.push({
+    id: 'inertia',
+    label: 'Inertia',
+    href: site.inertia,
+    status: preview.status,
+    frameworkLabel: preview.framework,
+    files: inertiaPreviewFiles(preview.announcement).map((file) => ({
+      ...file,
+      highlightedCode: file.code,
+    })),
+  });
   return renderTabs(catalog);
 }
 
@@ -89,6 +108,24 @@ describe('code examples', () => {
     expect(screen.getByRole('tab', { name: 'ORM' })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'ORM' }), { key: 'ArrowRight' });
     expect(screen.getByRole('tab', { name: 'HTTP' })).toHaveFocus();
+  });
+
+  it('navigates the vertical explorer and keeps the compact picker in sync', () => {
+    renderTabs();
+    const picker = screen.getByRole('combobox', { name: 'Examples' });
+    expect(screen.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical');
+
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'HTTP' }), { key: 'ArrowUp' });
+    expect(screen.getByRole('tab', { name: 'ORM' })).toHaveFocus();
+    expect(picker).toHaveValue('orm');
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'ORM' }), { key: 'ArrowDown' });
+    expect(picker).toHaveValue('http');
+
+    fireEvent.change(picker, { target: { value: 'orm' } });
+    expect(screen.getByRole('tab', { name: 'ORM' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel', { name: 'ORM' })).toBeVisible();
+    expect(screen.getByText('user.py')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Read the documentation · ORM' })).toBeVisible();
   });
 
   it('links to the guide for the keyboard-selected example', () => {
@@ -157,14 +194,14 @@ describe('code examples', () => {
 
 describe('component catalog', () => {
   it('provides unique examples with translations in both languages', () => {
-    const identifiers = new Set(codeSamples.map((sample) => sample.id));
-    expect(identifiers.size).toBe(codeSamples.length);
+    const identifiers = new Set([...codeSamples.map((sample) => sample.id), 'inertia']);
+    expect(identifiers.size).toBe(codeSamples.length + 1);
     for (const messages of [englishMessages, spanishMessages]) {
       expect(new Set(Object.keys(messages.Home.examples.labels))).toEqual(identifiers);
     }
     expect(codeSamples.find((sample) => sample.id === 'mcp')).toMatchObject({
       fileName: 'app/mcp/servers/orionis_server.py',
-      command: 'make:mcp-server OrionisServer',
+      command: 'make:mcp-server orionis',
       source: 'mcp_server.stub',
     });
   });
@@ -188,7 +225,7 @@ describe('component catalog', () => {
 
   it('renders and selects the HTTP client, migration and facade examples', () => {
     renderCatalog();
-    expect(screen.getAllByRole('tab')).toHaveLength(codeSamples.length);
+    expect(screen.getAllByRole('tab')).toHaveLength(codeSamples.length + 1);
 
     fireEvent.click(screen.getByRole('tab', { name: 'HTTP client' }));
     expect(screen.getByRole('tabpanel', { name: 'HTTP client' })).toHaveTextContent(
@@ -204,8 +241,40 @@ describe('component catalog', () => {
       'getFacadeAccessor',
     );
     expect(
-      screen.getByText('python -B reactor make:facade MyService --accessor my-service'),
+      screen.getByText('python -B reactor make:facade my_service --accessor my-service'),
     ).toBeVisible();
+  });
+
+  it('previews and copies the upcoming Inertia page in each frontend framework', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal(
+      'navigator',
+      Object.assign(Object.create(navigator), { clipboard: { writeText } }),
+    );
+    renderCatalog();
+    const tab = screen.getAllByRole('tab').at(-1)!;
+    expect(tab).toHaveAccessibleName('Inertia');
+    fireEvent.click(tab);
+
+    const preview = englishMessages.Home.examples.inertiaPreview;
+    const files = screen.getByRole('group', { name: preview.framework });
+    expect(screen.getByRole('button', { name: 'Copy code' }).parentElement).toContainElement(files);
+    for (const framework of ['Vue', 'React', 'Svelte']) {
+      expect(within(files).getByRole('button', { name: framework })).toBeVisible();
+    }
+    expect(screen.getByText(preview.status)).toBeVisible();
+    expect(screen.getByRole('link', { name: /Inertia/ })).toHaveAttribute('href', site.inertia);
+    expect(screen.queryByRole('button', { name: 'Copy command' })).not.toBeInTheDocument();
+
+    for (const file of inertiaPreviewFiles(preview.announcement)) {
+      const choice = within(files).getByRole('button', { name: file.framework });
+      fireEvent.click(choice);
+      expect(choice).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText(file.fileName)).toBeVisible();
+      expect(screen.getByRole('tabpanel', { name: 'Inertia' }).textContent).toBe(file.code);
+      fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+      await waitFor(() => expect(writeText).toHaveBeenLastCalledWith(file.code));
+    }
   });
 });
 
@@ -222,7 +291,7 @@ describe('server interface preview', () => {
     );
     expect(screen.getByRole('button', { name: 'RSGI' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('Native Granian interface')).toBeVisible();
-    expect(screen.getByRole('img', { name: 'Granian' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Granian' })).toHaveTextContent('Granian');
     expect(screen.getByRole('link', { name: 'Granian' })).toHaveAttribute(
       'href',
       'https://github.com/emmett-framework/granian',

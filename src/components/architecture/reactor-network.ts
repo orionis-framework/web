@@ -1,487 +1,474 @@
 import type * as THREE from 'three';
+import type { BoardAppearance } from './reactor-scene';
+import { phaseDuration } from './lifecycle';
 
-interface ReactorNetworkOptions {
-  dark: boolean;
-  fontFamily: string;
-}
+type Point = readonly [x: number, z: number];
 
-/** The network is a physical instrument: transport docks, service cartridges and optical links. */
+const boardWidth = 10.3;
+const boardDepth = 6.6;
+const boardTop = -0.88;
+const packageWidth = 2.13;
+const packageDepth = 1.16;
+const packageHeight = 0.21;
+const packageTop = boardTop + packageHeight + 0.034;
+
+const modules = [
+  { name: 'HTTP', x: -3.65, z: -2.05 },
+  { name: 'Realtime', x: -3.65, z: 0 },
+  { name: 'MCP', x: -3.65, z: 2.05 },
+  { name: 'ORM', x: 3.65, z: -2.05 },
+  { name: 'Cache', x: 3.65, z: 0 },
+  { name: 'Queues', x: 3.65, z: 2.05 },
+] as const;
+
+/** A single PCB carries the processor, six soldered packages and their signal traces. */
 export function createReactorNetwork(
   three: typeof THREE,
-  { dark, fontFamily }: ReactorNetworkOptions,
+  { fontFamily, cyan, gold }: BoardAppearance,
 ): {
   group: THREE.Group;
   update: (elapsed: number, phase: number, expanded: number, reducedMotion: boolean) => void;
 } {
   const group = new three.Group();
-  group.name = 'Orionis optical network';
-  const palette = {
-    navy: '#082b52',
-    primary: '#206bc4',
-    ceramic: '#f6f8fb',
-    metal: '#b9dfef',
-    cyan: '#66d5f4',
-    gold: '#f5ca37',
-  };
-  const shellMaterial = new three.MeshStandardMaterial({
-    color: palette.navy,
-    roughness: 0.42,
-    metalness: 0.18,
-  });
-  const ceramicMaterial = new three.MeshPhysicalMaterial({
-    color: palette.ceramic,
-    roughness: 0.42,
-    metalness: 0.12,
-    clearcoat: 0.3,
-    clearcoatRoughness: 0.35,
-  });
-  const metalMaterial = new three.MeshStandardMaterial({
-    color: palette.metal,
-    metalness: 0.25,
-    roughness: 0.4,
-  });
-  const goldMaterial = new three.MeshStandardMaterial({
-    color: palette.gold,
-    metalness: 0.22,
-    roughness: 0.4,
-  });
-  const nodeMaterial = new three.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
-  const traceMaterial = new three.LineBasicMaterial({
-    color: dark ? palette.cyan : palette.primary,
-    transparent: true,
-    opacity: dark ? 0.48 : 0.36,
-  });
-  const glyphMaterial = new three.LineBasicMaterial({ color: '#ffffff', toneMapped: false });
+  group.name = 'Orionis system board';
 
-  function panelGeometry(width: number, depth: number, height: number, corner = 0.17) {
+  function texture(canvas: HTMLCanvasElement) {
+    const map = new three.CanvasTexture(canvas);
+    map.colorSpace = three.SRGBColorSpace;
+    map.anisotropy = 4;
+    return map;
+  }
+
+  function outline(width: number, depth: number, corner: number) {
+    const x = width / 2;
+    const z = depth / 2;
     const shape = new three.Shape();
-    const halfWidth = width / 2;
-    const halfDepth = depth / 2;
-    shape.moveTo(-halfWidth + corner, -halfDepth);
-    shape.lineTo(halfWidth - corner, -halfDepth);
-    shape.lineTo(halfWidth, -halfDepth + corner);
-    shape.lineTo(halfWidth, halfDepth - corner);
-    shape.lineTo(halfWidth - corner, halfDepth);
-    shape.lineTo(-halfWidth + corner, halfDepth);
-    shape.lineTo(-halfWidth, halfDepth - corner);
-    shape.lineTo(-halfWidth, -halfDepth + corner);
+    shape.moveTo(-x + corner, -z);
+    shape.lineTo(x - corner, -z);
+    shape.lineTo(x, -z + corner);
+    shape.lineTo(x, z - corner);
+    shape.lineTo(x - corner, z);
+    shape.lineTo(-x + corner, z);
+    shape.lineTo(-x, z - corner);
+    shape.lineTo(-x, -z + corner);
     shape.closePath();
+    return shape;
+  }
+
+  function extrude(shape: THREE.Shape, width: number, depth: number, height: number) {
     const geometry = new three.ExtrudeGeometry(shape, {
       depth: height,
-      bevelEnabled: true,
-      bevelSegments: 2,
-      bevelSize: 0.035,
-      bevelThickness: 0.025,
       steps: 1,
-      curveSegments: 1,
+      bevelEnabled: true,
+      bevelSize: 0.022,
+      bevelThickness: 0.015,
+      bevelSegments: 1,
+      curveSegments: 8,
     });
-    geometry.translate(0, 0, -height / 2);
+    const vertices = geometry.getAttribute('position');
+    const uv = geometry.getAttribute('uv');
+    for (let i = 0; i < vertices.count; i++) {
+      uv.setXY(i, vertices.getX(i) / width + 0.5, vertices.getY(i) / depth + 0.5);
+    }
     geometry.rotateX(-Math.PI / 2);
     return geometry;
   }
 
-  function solid(
-    parent: THREE.Object3D,
-    geometry: THREE.BufferGeometry,
-    material: THREE.Material,
-    y = 0,
-  ) {
-    const mesh = new three.Mesh(geometry, material);
-    mesh.position.y = y;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    parent.add(mesh);
-    return mesh;
+  function trace(x: number, z: number, lane: number): Point[] {
+    const side = Math.sign(x);
+    const row = Math.sign(z);
+    const targetZ = z + lane * 0.135;
+    const offset = row === 0 ? 0.22 : row * 0.77;
+    const startZ = targetZ - offset;
+    const elbow = 1.73 - lane * row * 0.046;
+    return [
+      [side * 1.49, startZ],
+      [side * elbow, startZ],
+      [side * (elbow + Math.abs(offset)), targetZ],
+      [x - side * (packageWidth / 2 - 0.02), targetZ],
+    ];
   }
 
-  function labelTexture(title: string, color: string) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 192;
-    const context = canvas.getContext('2d')!;
-    context.fillStyle = color;
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillStyle = palette.navy;
-    context.font = `700 146px ${fontFamily}`;
-    context.fillText(title, 512, 105, 956);
-    const texture = new three.CanvasTexture(canvas);
-    texture.colorSpace = three.SRGBColorSpace;
-    return texture;
+  const boardCanvas = document.createElement('canvas');
+  boardCanvas.width = 1536;
+  boardCanvas.height = Math.round((1536 * boardDepth) / boardWidth);
+  const ink = boardCanvas.getContext('2d')!;
+  ink.scale(boardCanvas.width / boardWidth, boardCanvas.height / boardDepth);
+  ink.translate(boardWidth / 2, boardDepth / 2);
+  const mask = ink.createLinearGradient(-5, -3, 4, 3);
+  mask.addColorStop(0, '#182a31');
+  mask.addColorStop(0.55, '#101f29');
+  mask.addColorStop(1, '#15252d');
+  ink.fillStyle = mask;
+  ink.fillRect(-boardWidth / 2, -boardDepth / 2, boardWidth, boardDepth);
+  ink.lineJoin = 'round';
+
+  function printedLine(points: Point[], color: string, width: number) {
+    ink.beginPath();
+    ink.moveTo(...points[0]);
+    for (const point of points.slice(1)) ink.lineTo(...point);
+    ink.lineWidth = width;
+    ink.strokeStyle = color;
+    ink.stroke();
   }
 
-  function plaque(parent: THREE.Object3D, title: string, color: string, width: number, z: number) {
-    const mesh = new three.Mesh(
-      new three.PlaneGeometry(width, width / (1024 / 192)),
-      new three.MeshBasicMaterial({ map: labelTexture(title, color), toneMapped: false }),
-    );
-    mesh.position.set(0, 0.015, z);
-    parent.add(mesh);
+  function via(x: number, z: number, radius: number) {
+    ink.beginPath();
+    ink.arc(x, z, radius, 0, Math.PI * 2);
+    ink.fillStyle = '#0a151b';
+    ink.fill();
+    ink.lineWidth = 0.024;
+    ink.strokeStyle = '#6f8178';
+    ink.stroke();
   }
 
-  const matrix = new three.Matrix4();
-  const transform = new three.Object3D();
-  const boltGeometry = new three.CylinderGeometry(0.029, 0.029, 0.026, 8);
-  const ventGeometry = new three.BoxGeometry(0.035, 0.025, 0.2);
+  const shape = outline(boardWidth, boardDepth, 0.22);
+  const passivePositions: Point[] = [];
+  for (const side of [-1, 1]) {
+    for (const end of [-1, 1]) {
+      const x = side * 4.73;
+      const z = end * 2.91;
+      const hole = new three.Path();
+      hole.absarc(x, -z, 0.085, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+      via(x, z, 0.158);
 
-  function fittings(parent: THREE.Object3D, width: number, depth: number, top: number) {
-    const bolts = new three.InstancedMesh(boltGeometry, metalMaterial, 4);
-    bolts.castShadow = true;
-    let index = 0;
-    for (const x of [-1, 1]) {
-      for (const z of [-1, 1]) {
-        matrix.makeTranslation(x * (width / 2 - 0.2), top, z * (depth / 2 - 0.19));
-        bolts.setMatrixAt(index++, matrix);
-      }
-    }
-    parent.add(bolts);
-    const vents = new three.InstancedMesh(ventGeometry, metalMaterial, 8);
-    for (let vent = 0; vent < 8; vent++) {
-      matrix.makeTranslation((vent - 3.5) * 0.075, top - 0.008, -depth / 2 + 0.19);
-      vents.setMatrixAt(vent, matrix);
-    }
-    parent.add(vents);
-  }
+      // The solder lands extend just beyond each ceramic capacitor.
+      for (let part = 0; part < 2; part++) {
+        const padX = side * (1.78 + part * 0.38);
+        const padZ = end * 2.76;
+        passivePositions.push([padX, padZ]);
+        ink.fillStyle = '#72786a';
+        ink.fillRect(padX - 0.174, padZ - 0.084, 0.348, 0.168);
 
-  type Glyph = 'http' | 'radio' | 'mcp' | 'database' | 'cache' | 'queue';
-
-  function glyph(kind: Glyph) {
-    const points: THREE.Vector3[] = [];
-    const y = 0.274;
-    function stroke(x1: number, z1: number, x2: number, z2: number) {
-      points.push(new three.Vector3(x1, y, z1), new three.Vector3(x2, y, z2));
-    }
-    function arc(x: number, z: number, radius: number, from: number, to: number, count = 16) {
-      for (let index = 0; index < count; index++) {
-        const start = from + ((to - from) * index) / count;
-        const end = from + ((to - from) * (index + 1)) / count;
-        stroke(
-          x + Math.cos(start) * radius,
-          z + Math.sin(start) * radius,
-          x + Math.cos(end) * radius,
-          z + Math.sin(end) * radius,
+        const tapX = side * (4.1 + part * 0.16);
+        const tapZ = end * (1.0 + part * 0.13);
+        const viaX = side * (3.66 - part * 0.14);
+        printedLine(
+          [
+            [tapX, end * 0.5],
+            [tapX, tapZ - end * 0.15],
+            [tapX - side * 0.15, tapZ],
+            [viaX, tapZ],
+          ],
+          '#33494d',
+          0.027,
         );
+        via(viaX, tapZ, 0.04);
       }
-    }
-    if (kind === 'http') {
-      stroke(-0.23, -0.1, 0.23, -0.1);
-      stroke(0.23, -0.1, 0.1, -0.22);
-      stroke(0.23, -0.1, 0.1, 0.02);
-      stroke(0.23, 0.12, -0.23, 0.12);
-      stroke(-0.23, 0.12, -0.1, 0);
-      stroke(-0.23, 0.12, -0.1, 0.24);
-    } else if (kind === 'radio') {
-      arc(0, 0.16, 0.1, Math.PI * 1.15, Math.PI * 1.85);
-      arc(0, 0.16, 0.22, Math.PI * 1.15, Math.PI * 1.85);
-      arc(0, 0.16, 0.34, Math.PI * 1.15, Math.PI * 1.85);
-      arc(0, 0.17, 0.027, 0, Math.PI * 2, 8);
-    } else if (kind === 'mcp') {
-      const nodes = [
-        [0, -0.2],
-        [-0.21, 0.16],
-        [0.21, 0.16],
-      ];
-      stroke(0, -0.13, -0.17, 0.1);
-      stroke(0, -0.13, 0.17, 0.1);
-      stroke(-0.14, 0.16, 0.14, 0.16);
-      nodes.forEach(([x, z]) => arc(x, z, 0.068, 0, Math.PI * 2, 10));
-    } else if (kind === 'database') {
-      arc(0, -0.15, 0.2, 0, Math.PI * 2);
-      arc(0, 0.05, 0.2, 0, Math.PI);
-      arc(0, 0.22, 0.2, 0, Math.PI);
-      stroke(-0.2, -0.15, -0.2, 0.22);
-      stroke(0.2, -0.15, 0.2, 0.22);
-    } else if (kind === 'cache') {
-      stroke(-0.17, -0.23, 0.04, -0.23);
-      stroke(0.04, -0.23, -0.06, 0.02);
-      stroke(-0.06, 0.02, 0.17, 0.02);
-      stroke(0.17, 0.02, -0.1, 0.27);
-      stroke(-0.1, 0.27, -0.04, 0.08);
-      stroke(-0.04, 0.08, -0.23, 0.08);
-      stroke(-0.23, 0.08, -0.17, -0.23);
-    } else {
-      for (let index = 0; index < 3; index++) {
-        const z = (index - 1) * 0.15;
-        stroke(-0.21, z, 0.21, z);
-        stroke(-0.21, z - 0.04, -0.21, z + 0.04);
-        stroke(0.21, z - 0.04, 0.21, z + 0.04);
-      }
-    }
-    return new three.LineSegments(new three.BufferGeometry().setFromPoints(points), glyphMaterial);
-  }
 
-  const bodyGeometry = panelGeometry(1.73, 1.19, 0.28, 0.24);
-  const rimGeometry = panelGeometry(1.8, 1.26, 0.05, 0.26);
-  const topGeometry = panelGeometry(1.69, 1.15, 0.065, 0.23);
-  const insetGeometry = new three.CylinderGeometry(0.41, 0.41, 0.037, 6);
-  insetGeometry.rotateY(Math.PI / 6);
-  const bezelGeometry = new three.CylinderGeometry(0.455, 0.455, 0.025, 6);
-  bezelGeometry.rotateY(Math.PI / 6);
-  const indicatorGeometry = new three.BoxGeometry(0.28, 0.025, 0.032);
-
-  const transportDefinitions = [
-    {
-      title: 'HTTP',
-      glyph: 'http' as const,
-      position: [-2.9, 1.42, -2.25],
-      color: palette.cyan,
-      surface: '#e5f0fa',
-    },
-    {
-      title: 'REALTIME',
-      glyph: 'radio' as const,
-      position: [0, 2.26, -3.25],
-      color: palette.cyan,
-      surface: palette.cyan,
-    },
-    {
-      title: 'MCP',
-      glyph: 'mcp' as const,
-      position: [2.9, 1.6, -2.25],
-      color: palette.gold,
-      surface: palette.gold,
-    },
-  ];
-  const serviceDefinitions = [
-    {
-      title: 'ORM',
-      glyph: 'database' as const,
-      position: [-2.6, -1.01, 2.35],
-      color: palette.cyan,
-      surface: '#e5f0fa',
-    },
-    {
-      title: 'CACHE',
-      glyph: 'cache' as const,
-      position: [0, -1.01, 3.28],
-      color: palette.gold,
-      surface: '#e5f0fa',
-    },
-    {
-      title: 'QUEUES',
-      glyph: 'queue' as const,
-      position: [2.6, -1.01, 2.35],
-      color: palette.cyan,
-      surface: '#e5f0fa',
-    },
-  ];
-
-  function dock(
-    definition: (typeof transportDefinitions)[number] | (typeof serviceDefinitions)[number],
-    index: number,
-    service: boolean,
-  ) {
-    const dockGroup = new three.Group();
-    dockGroup.name = `${definition.title} dock`;
-    dockGroup.position.set(...(definition.position as [number, number, number]));
-    const indicatorMaterial = new three.MeshBasicMaterial({
-      color: definition.color,
-      toneMapped: false,
-    });
-    const surfaceMaterial = new three.MeshStandardMaterial({
-      color: definition.surface,
-      metalness: 0.12,
-      roughness: 0.42,
-    });
-    solid(dockGroup, rimGeometry, metalMaterial, -0.16);
-    solid(dockGroup, bodyGeometry, surfaceMaterial);
-    solid(dockGroup, topGeometry, surfaceMaterial, 0.177);
-    solid(dockGroup, bezelGeometry, service ? metalMaterial : goldMaterial, 0.226);
-    solid(dockGroup, insetGeometry, shellMaterial, 0.245);
-    dockGroup.add(glyph(definition.glyph));
-    const indicator = solid(dockGroup, indicatorGeometry, indicatorMaterial, 0.226);
-    indicator.position.z = 0.43;
-    plaque(dockGroup, definition.title, definition.surface, 1.48, 0.67);
-    fittings(dockGroup, 1.73, 1.19, 0.23);
-    if (service) dockGroup.scale.setScalar(0.81);
-    group.add(dockGroup);
-    return { group: dockGroup, base: definition.position[1], index, service, indicatorMaterial };
-  }
-  const transports = transportDefinitions.map((definition, index) =>
-    dock(definition, index, false),
-  );
-  const services = serviceDefinitions.map((definition, index) => dock(definition, index, true));
-
-  // A discontinuous hexagonal carrier keeps the negative space around the reactor open.
-  const beamGeometry = panelGeometry(3.38, 0.23, 0.095, 0.08);
-  const traces: THREE.Vector3[] = [];
-  const footGeometry = new three.CylinderGeometry(0.18, 0.22, 0.17, 6);
-  const feet = new three.InstancedMesh(footGeometry, shellMaterial, 6);
-  feet.castShadow = true;
-  const contactGeometry = new three.BoxGeometry(0.15, 0.032, 0.055);
-  const contacts = new three.InstancedMesh(contactGeometry, goldMaterial, 24);
-  const nodes = new three.InstancedMesh(
-    new three.CylinderGeometry(0.045, 0.045, 0.018, 10),
-    nodeMaterial,
-    6,
-  );
-  for (let side = 0; side < 6; side++) {
-    const angle = Math.PI / 6 + (side * Math.PI) / 3;
-    const nextAngle = angle + Math.PI / 3;
-    const start = new three.Vector3(Math.cos(angle) * 4.4, -1.7, Math.sin(angle) * 4.4);
-    const end = new three.Vector3(Math.cos(nextAngle) * 4.4, -1.7, Math.sin(nextAngle) * 4.4);
-    const center = start.clone().add(end).multiplyScalar(0.5);
-    const beam = solid(group, beamGeometry, ceramicMaterial);
-    beam.position.copy(center);
-    beam.rotation.y = -Math.atan2(end.z - start.z, end.x - start.x);
-    matrix.makeTranslation(start.x * 0.96, -1.82, start.z * 0.96);
-    feet.setMatrixAt(side, matrix);
-    matrix.makeTranslation(start.x * 0.96, -1.6, start.z * 0.96);
-    nodes.setMatrixAt(side, matrix);
-    const direction = end.clone().sub(start).normalize();
-    traces.push(
-      start.clone().addScaledVector(direction, 0.62).setY(-1.641),
-      end.clone().addScaledVector(direction, -0.62).setY(-1.641),
-    );
-    for (let contact = 0; contact < 4; contact++) {
-      transform.position.copy(center).addScaledVector(direction, (contact - 1.5) * 0.13);
-      transform.position.y = -1.63;
-      transform.rotation.set(0, beam.rotation.y, 0);
-      transform.updateMatrix();
-      contacts.setMatrixAt(side * 4 + contact, transform.matrix);
-    }
-  }
-  group.add(feet, contacts, nodes);
-  group.add(
-    new three.LineSegments(new three.BufferGeometry().setFromPoints(traces), traceMaterial),
-  );
-
-  type Conduit = {
-    curve: THREE.CatmullRomCurve3;
-    geometry: THREE.BufferGeometry;
-    material: THREE.MeshBasicMaterial;
-    dock: (typeof transports)[number];
-    service: boolean;
-    anchorX: number;
-  };
-  const conduits: Conduit[] = [];
-  const segmentCount = 28;
-  const radialCount = 6;
-  const conduitPoint = new three.Vector3();
-  const tangent = new three.Vector3();
-  const normal = new three.Vector3();
-  const binormal = new three.Vector3();
-  const up = new three.Vector3(0, 1, 0);
-  const right = new three.Vector3(1, 0, 0);
-
-  function conduit(dock: (typeof transports)[number], service: boolean, anchorX: number) {
-    const curve = new three.CatmullRomCurve3(Array.from({ length: 4 }, () => new three.Vector3()));
-    const geometry = new three.BufferGeometry();
-    geometry.setAttribute(
-      'position',
-      new three.BufferAttribute(new Float32Array((segmentCount + 1) * radialCount * 3), 3).setUsage(
-        three.DynamicDrawUsage,
-      ),
-    );
-    const indices: number[] = [];
-    for (let index = 0; index < segmentCount; index++) {
-      for (let radial = 0; radial < radialCount; radial++) {
-        const a = index * radialCount + radial;
-        const b = index * radialCount + ((radial + 1) % radialCount);
-        indices.push(a, b, b + radialCount, a, b + radialCount, a + radialCount);
-      }
-    }
-    geometry.setIndex(indices);
-    const material = new three.MeshBasicMaterial({
-      color: palette.cyan,
-      transparent: true,
-      opacity: 0.3,
-      depthWrite: false,
-      toneMapped: false,
-    });
-    const mesh = new three.Mesh(geometry, material);
-    mesh.frustumCulled = false;
-    group.add(mesh);
-    conduits.push({ curve, geometry, material, dock, service, anchorX });
-  }
-  transports.forEach((item, index) => conduit(item, false, (index - 1) * 1.08));
-  services.forEach((item, index) => conduit(item, true, (index - 1) * 1.08));
-
-  function redrawConduit(item: Conduit, expanded: number) {
-    const points = item.curve.points;
-    const position = item.dock.group.position;
-    if (item.service) {
-      points[0].set(item.anchorX, -0.5 + expanded * 0.32, 1.18);
-      points[1].set(item.anchorX * 1.7, -1.39, 1.73);
-      points[2].set(position.x, -1.39, position.z - 0.82);
-      points[3].set(position.x, position.y, position.z - 0.48);
-    } else {
-      points[0].set(position.x, position.y - 0.18, position.z + 0.33);
-      points[1].set(position.x * 0.94, position.y - 0.8, position.z + 0.75);
-      points[2].set(item.anchorX * 0.95, 0.58 + expanded * 0.7, -1.54);
-      points[3].set(item.anchorX, 0.2 + expanded * 0.7, -1.12);
-    }
-    const positions = item.geometry.getAttribute('position') as THREE.BufferAttribute;
-    for (let segment = 0; segment <= segmentCount; segment++) {
-      const fraction = segment / segmentCount;
-      item.curve.getPoint(fraction, conduitPoint);
-      item.curve.getTangent(fraction, tangent);
-      normal.crossVectors(tangent, Math.abs(tangent.y) > 0.96 ? right : up).normalize();
-      binormal.crossVectors(tangent, normal).normalize();
-      for (let radial = 0; radial < radialCount; radial++) {
-        const angle = (radial / radialCount) * Math.PI * 2;
-        const cosine = Math.cos(angle) * 0.018;
-        const sine = Math.sin(angle) * 0.018;
-        positions.setXYZ(
-          segment * radialCount + radial,
-          conduitPoint.x + normal.x * cosine + binormal.x * sine,
-          conduitPoint.y + normal.y * cosine + binormal.y * sine,
-          conduitPoint.z + normal.z * cosine + binormal.z * sine,
+      // A secondary fan-out ends in plated vias on each side of the processor.
+      for (let lane = 0; lane < 4; lane++) {
+        const padX = side * (0.37 + lane * 0.18);
+        const viaX = padX + side * 0.42;
+        const viaZ = end * (2.49 + lane * 0.1);
+        printedLine(
+          [
+            [padX, end * 1.49],
+            [padX, viaZ - end * 0.42],
+            [viaX, viaZ],
+          ],
+          '#405b5c',
+          0.027,
         );
+        via(viaX, viaZ, 0.046);
       }
     }
-    positions.needsUpdate = true;
   }
 
-  const packetMaterial = new three.MeshBasicMaterial({ color: palette.cyan, toneMapped: false });
-  const packets = new three.InstancedMesh(
-    new three.SphereGeometry(0.048, 8, 6),
-    packetMaterial,
-    conduits.length * 6,
-  );
-  packets.instanceMatrix.setUsage(three.DynamicDrawUsage);
-  packets.frustumCulled = false;
-  group.add(packets);
-  const nodeColor = new three.Color();
-
-  function update(elapsed: number, phase: number, expanded: number, reducedMotion: boolean) {
-    const time = reducedMotion ? 0 : elapsed;
-    const response = phase === 3;
-    const active = phase === 2 || response;
-    for (const item of transports) {
-      item.group.position.y =
-        item.base + expanded * 0.16 + Math.sin(time * 0.7 + item.index * 1.7) * 0.038;
-      item.indicatorMaterial.color.set(response ? palette.gold : palette.cyan);
+  for (const { x, z } of modules) {
+    for (let lane = -2; lane <= 2; lane++) {
+      printedLine(
+        trace(x, z, lane),
+        lane === 0 ? '#4a9297' : '#375459',
+        lane === 0 ? 0.048 : 0.032,
+      );
     }
-    const packetColor = response ? palette.gold : palette.cyan;
-    packetMaterial.color.set(packetColor);
-    packets.visible = active;
-    conduits.forEach((item, index) => {
-      redrawConduit(item, expanded);
-      const visible = active && (!item.service || !response);
-      item.material.color.set(response ? palette.gold : palette.cyan);
-      item.material.opacity = visible ? 0.66 : dark ? 0.2 : 0.25;
-      for (let pulse = 0; pulse < 2; pulse++) {
-        for (let trail = 0; trail < 3; trail++) {
-          const progress = (((time * 0.34 + pulse * 0.5 - trail * 0.026) % 1) + 1) % 1;
-          item.curve.getPoint(response ? 1 - progress : progress, transform.position);
-          transform.rotation.set(0, 0, 0);
-          transform.scale.setScalar(visible ? 1 - trail * 0.25 : 0);
-          transform.updateMatrix();
-          packets.setMatrixAt(index * 6 + pulse * 3 + trail, transform.matrix);
+  }
+
+  const edge = new three.MeshStandardMaterial({
+    color: '#17232e',
+    metalness: 0.46,
+    roughness: 0.56,
+  });
+  const boardThickness = 0.18;
+  const board = new three.Mesh(extrude(shape, boardWidth, boardDepth, boardThickness), [
+    new three.MeshStandardMaterial({ map: texture(boardCanvas), metalness: 0.19, roughness: 0.76 }),
+    edge,
+  ]);
+  board.position.y = boardTop - boardThickness - 0.015;
+  board.castShadow = board.receiveShadow = true;
+  group.add(board);
+
+  const packageGeometry = extrude(
+    outline(packageWidth, packageDepth, 0.095),
+    packageWidth,
+    packageDepth,
+    packageHeight,
+  );
+  const packageEdge = new three.MeshStandardMaterial({
+    color: '#283540',
+    metalness: 0.48,
+    roughness: 0.48,
+  });
+  const solder = new three.MeshStandardMaterial({
+    color: '#71817e',
+    metalness: 0.72,
+    roughness: 0.4,
+  });
+  const pins = new three.InstancedMesh(
+    new three.BoxGeometry(0.28, 0.044, 0.06),
+    solder,
+    modules.length * 2 * 7,
+  );
+  const transform = new three.Matrix4();
+  let pin = 0;
+
+  const capacitors = new three.InstancedMesh(
+    new three.BoxGeometry(0.2, 0.093, 0.14),
+    new three.MeshStandardMaterial({ color: '#a18d67', roughness: 0.74, metalness: 0.12 }),
+    passivePositions.length,
+  );
+  const terminals = new three.InstancedMesh(
+    new three.BoxGeometry(0.06, 0.087, 0.15),
+    solder,
+    passivePositions.length * 2,
+  );
+  for (const [index, [x, z]] of passivePositions.entries()) {
+    capacitors.setMatrixAt(index, transform.makeTranslation(x, boardTop + 0.05, z));
+    terminals.setMatrixAt(index * 2, transform.makeTranslation(x - 0.13, boardTop + 0.044, z));
+    terminals.setMatrixAt(index * 2 + 1, transform.makeTranslation(x + 0.13, boardTop + 0.044, z));
+  }
+  group.add(capacitors, terminals);
+
+  const indicators = new three.InstancedMesh(
+    new three.BoxGeometry(0.23, 0.012, 0.045),
+    new three.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }),
+    modules.length,
+  );
+  for (const [index, { x, z, name }] of modules.entries()) {
+    const face = document.createElement('canvas');
+    face.width = 512;
+    face.height = 256;
+    const stamp = face.getContext('2d')!;
+    const graphite = stamp.createLinearGradient(0, 0, 100, 256);
+    graphite.addColorStop(0, '#293942');
+    graphite.addColorStop(1, '#1b252f');
+    stamp.fillStyle = graphite;
+    stamp.fillRect(0, 0, 512, 256);
+    stamp.fillStyle = '#eef7f7';
+    stamp.textAlign = 'center';
+    stamp.textBaseline = 'middle';
+    stamp.font = `700 103px ${fontFamily || 'sans-serif'}`;
+    stamp.fillText(name, 256, 139, 438);
+    // Pin one is conventionally marked on the package itself.
+    stamp.beginPath();
+    stamp.arc(39, 35, 7, 0, Math.PI * 2);
+    stamp.fillStyle = '#84969c';
+    stamp.fill();
+
+    const chip = new three.Mesh(packageGeometry, [
+      new three.MeshBasicMaterial({ map: texture(face), toneMapped: false }),
+      packageEdge,
+    ]);
+    chip.name = name;
+    chip.position.set(x, packageTop - packageHeight - 0.015, z);
+    chip.castShadow = true;
+    group.add(chip);
+    for (const side of [-1, 1]) {
+      for (let lead = -3; lead <= 3; lead++) {
+        transform.makeTranslation(
+          x + (side * packageWidth) / 2,
+          boardTop + 0.023,
+          z + lead * 0.135,
+        );
+        pins.setMatrixAt(pin++, transform);
+      }
+    }
+    transform.makeTranslation(x + 0.71, packageTop + 0.008, z - 0.4);
+    indicators.setMatrixAt(index, transform);
+  }
+  group.add(pins, indicators);
+
+  // The trace ribbons and six package outlines share geometry and one additive draw call.
+  const positions: number[] = [];
+  const coordinates: number[] = [];
+  const nodeIds: number[] = [];
+  const channels: number[] = [];
+  const indices: number[] = [];
+
+  function signalVertex(
+    x: number,
+    y: number,
+    z: number,
+    u: number,
+    v: number,
+    node: number,
+    channel: number,
+  ) {
+    positions.push(x, y, z);
+    coordinates.push(u, v);
+    nodeIds.push(node);
+    channels.push(channel);
+  }
+
+  function quad(first: number) {
+    indices.push(first, first + 1, first + 2, first + 1, first + 3, first + 2);
+  }
+
+  for (const [node, { x, z }] of modules.entries()) {
+    for (const lane of [-1, 0, 1]) {
+      const points = trace(x, z, lane * 2).map(([px, pz]) => new three.Vector2(px, pz));
+      const normals: THREE.Vector2[] = [];
+      const distances = [0];
+      for (let i = 1; i < points.length; i++) {
+        const delta = points[i].clone().sub(points[i - 1]);
+        distances.push(distances[i - 1] + delta.length());
+        normals.push(new three.Vector2(-delta.y, delta.x).normalize());
+      }
+      const length = distances[distances.length - 1];
+      for (const [i, point] of points.entries()) {
+        // A miter at each elbow keeps both the hot filament and its halo on the copper.
+        const previous = normals[Math.max(0, i - 1)];
+        const next = normals[Math.min(i, normals.length - 1)];
+        const miter = previous.clone().add(next).normalize();
+        miter.multiplyScalar(0.155 / miter.dot(next));
+        const first = nodeIds.length;
+        for (const edge of [-1, 1]) {
+          signalVertex(
+            point.x + edge * miter.x,
+            boardTop + 0.018,
+            point.y + edge * miter.y,
+            distances[i] / length,
+            edge,
+            node,
+            lane,
+          );
         }
+        if (i < points.length - 1) quad(first);
       }
-    });
-    packets.instanceMatrix.needsUpdate = true;
-    for (let index = 0; index < 6; index++) {
-      const intensity =
-        phase === 4 ? 0.2 : phase < 2 ? 0.5 + 0.5 * Math.sin(time * 1.3 - index * 0.7) : 0.9;
-      nodeColor.set(response ? palette.gold : palette.cyan).multiplyScalar(intensity);
-      nodes.setColorAt(index, nodeColor);
     }
-    if (nodes.instanceColor) nodes.instanceColor.needsUpdate = true;
+    const first = nodeIds.length;
+    for (const sideZ of [-1, 1]) {
+      for (const sideX of [-1, 1]) {
+        const sx = sideX * (packageWidth / 2 + 0.17);
+        const sz = sideZ * (packageDepth / 2 + 0.17);
+        signalVertex(x + sx, packageTop + 0.012, z + sz, sx, sz, node, 2);
+      }
+    }
+    quad(first);
   }
+
+  const packets = modules.map(() => new three.Vector4());
+  const tint = new three.Color();
+  const pulseMaterial = new three.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: three.DoubleSide,
+    forceSinglePass: true,
+    toneMapped: false,
+    blending: three.AdditiveBlending,
+    uniforms: {
+      packets: { value: packets },
+      tint: { value: tint },
+      packageHalfSize: { value: new three.Vector2(packageWidth / 2, packageDepth / 2) },
+    },
+    vertexShader: `
+      attribute float nodeId;
+      attribute float channel;
+      uniform vec4 packets[6];
+      varying vec4 packet;
+      varying vec2 coord;
+      varying float track;
+      void main() {
+        packet = packets[int(nodeId)];
+        coord = uv;
+        track = channel;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 tint;
+      uniform vec2 packageHalfSize;
+      varying vec4 packet;
+      varying vec2 coord;
+      varying float track;
+      void main() {
+        float alpha;
+        float white;
+        if (track > 1.5) {
+          // Distance to the chamfered rim; the package lettering stays untouched.
+          vec2 edge = abs(coord) - packageHalfSize;
+          float rim = abs(max(max(edge.x, edge.y), (edge.x + edge.y + 0.095) * 0.7071));
+          float outline = 1.0 - smoothstep(0.014, 0.052, rim);
+          float halo = exp(-17.0 * rim) * (1.0 - smoothstep(0.11, 0.17, rim));
+          alpha = packet.w * (0.85 * outline + 0.43 * halo);
+          white = outline * 0.41;
+        } else {
+          // coord.x is physical arc length, so packets keep their speed through elbows.
+          float along = packet.y > 0.0 ? coord.x : 1.0 - coord.x;
+          float lag = abs(track) * 0.14 + max(track, 0.0) * 0.06;
+          float behind = packet.x - lag - along;
+          float head = exp(-96.0 * behind * behind);
+          float tail = smoothstep(-0.04, 0.08, behind) * exp(-4.4 * max(behind, 0.0));
+          float echo = exp(-245.0 * (behind - 0.26) * (behind - 0.26));
+          float transverse = abs(coord.y);
+          float filament = exp(-9.0 * transverse * transverse);
+          float halo = (1.0 - smoothstep(0.30, 1.0, transverse));
+          float energy = packet.z * (1.24 * head + 0.80 * tail + 0.29 * echo);
+          alpha = energy * (0.88 * filament + 0.38 * halo);
+          white = filament * (0.12 + 0.72 * head);
+        }
+        if (alpha < 0.004) discard;
+        gl_FragColor = vec4(mix(tint, vec3(1.0), white), min(alpha, 1.0));
+        #include <colorspace_fragment>
+      }`,
+  });
+  const copperSignals = new three.BufferGeometry();
+  copperSignals.setAttribute('position', new three.Float32BufferAttribute(positions, 3));
+  copperSignals.setAttribute('uv', new three.Float32BufferAttribute(coordinates, 2));
+  copperSignals.setAttribute('nodeId', new three.Float32BufferAttribute(nodeIds, 1));
+  copperSignals.setAttribute('channel', new three.Float32BufferAttribute(channels, 1));
+  copperSignals.setIndex(indices);
+  const signalLight = new three.Mesh(copperSignals, pulseMaterial);
+  signalLight.name = 'Signal traces and package edge lights';
+  group.add(signalLight);
+
+  const lamp = new three.Color();
+  function update(elapsed: number, phase: number, _expanded: number, reducedMotion: boolean) {
+    const progress = reducedMotion ? 0.24 : (elapsed / phaseDuration) % 1;
+    const beat = (progress * 2) % 1;
+    const response = phase === 3;
+    const transaction = phase === 2 || response;
+    const shutdown = phase === 4;
+    const smoothstep = three.MathUtils.smoothstep;
+    tint.set(response || shutdown ? gold : cyan);
+    let strength = 1;
+    if (phase === 0) strength = 0.63 + 0.3 * smoothstep(progress, 0, 0.7);
+    if (phase === 1) strength = 0.78 + 0.22 * smoothstep(progress, 0, 0.85);
+    if (shutdown) strength = 0.79 * (1 - smoothstep(progress, 0.04, 0.94));
+    signalLight.visible = strength > 0.004;
+
+    for (const [index, { x }] of modules.entries()) {
+      const row = index % 3;
+      const service = x > 0;
+      const forward = !transaction || (response ? !service : service);
+      // Two transactions per phase. All three incoming channels reach the CPU
+      // around 22% and 72%, then their outgoing partners carry the signal onward.
+      const launch = transaction
+        ? (forward ? 0.43 : 0) + row * 0.025
+        : row * 0.14 + (service ? 0.1 : 0) - 0.16;
+      const head = (beat - launch) / (transaction ? 0.4 : 0.53);
+      const sincePort = head - (forward ? 1.0 : 0.0);
+      const attack = smoothstep(sincePort, -0.28, 0.06);
+      const afterglow = Math.exp(-2.65 * Math.max(sincePort - 0.06, 0));
+      const edgeLight = strength * attack * afterglow;
+      packets[index].set(head, forward ? 1 : -1, strength, edgeLight);
+      lamp.set('#39545c').lerp(tint, Math.min(1, 0.14 * strength + edgeLight));
+      indicators.setColorAt(index, lamp);
+    }
+    if (indicators.instanceColor) indicators.instanceColor.needsUpdate = true;
+  }
+
   update(0, 0, 0, true);
   return { group, update };
 }

@@ -2,8 +2,14 @@ export const MIN_SCENE_ZOOM = 0.72;
 export const MAX_SCENE_ZOOM = 1.85;
 
 const ZOOM_STEP = 1.2;
-const SCENE_HEIGHT = 8.2;
-const SCENE_WIDTH = 11;
+const SCENE_HEIGHT = 7.3;
+const SCENE_WIDTH = 13.65;
+export const boardView = {
+  fov: 30,
+  target: [-0.12, -0.78, 0.78],
+  direction: [2.6, 11.8, 15],
+  sweepAngle: Math.PI / 24,
+} as const;
 
 /** A larger value brings the camera closer while keeping it outside the reactor. */
 export function clampSceneZoom(zoom: number): number {
@@ -15,7 +21,10 @@ export function stepSceneZoom(current: number, direction: 1 | -1): number {
 }
 
 /** Fit the complete sculpture before applying the visitor's zoom level. */
-export function fitSceneDistance(aspect: number, verticalFovDegrees = 34): number {
+export function fitSceneDistance(
+  aspect: number,
+  verticalFovDegrees: number = boardView.fov,
+): number {
   if (!Number.isFinite(aspect) || aspect <= 0) {
     throw new RangeError('The scene aspect ratio must be positive and finite.');
   }

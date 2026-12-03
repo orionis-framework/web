@@ -1,23 +1,21 @@
 import { ArrowUpRight } from 'lucide-react';
-import type { Locale } from '@/i18n/routing';
-import { documentationUrl, type DocumentationGuide } from '@/lib/site';
 
 export function DocumentationLink({
-  locale,
-  guide,
+  href,
+  hrefLang,
   label,
   topic,
 }: {
-  locale: Locale;
-  guide: DocumentationGuide;
+  href: string;
+  hrefLang?: string;
   label: string;
   topic: string;
 }) {
   return (
     <a
       className="button button-secondary guide-button"
-      href={documentationUrl(locale, guide)}
-      hrefLang={locale}
+      href={href}
+      hrefLang={hrefLang}
       aria-label={`${label} · ${topic}`}
     >
       {label}

@@ -1,6 +1,6 @@
-import type { CodeSampleTab } from '@/components/code-sample-tabs';
+import type { PythonSampleTab } from '@/components/code-sample-tabs';
 
-export type SampleDefinition = Omit<CodeSampleTab, 'highlightedCode'> & {
+export type SampleDefinition = Omit<PythonSampleTab, 'highlightedCode'> & {
   command: string;
   source: string;
 };
@@ -11,7 +11,7 @@ export const codeSamples: SampleDefinition[] = [
     guide: 'http/controllers',
     label: 'HTTP',
     fileName: 'app/http/controllers/status_controller.py',
-    command: 'make:http-controller StatusController --api',
+    command: 'make:http-controller status --api',
     source: 'http_controller.stub',
     code: `from orionis.http import JSONResponse, response
 from orionis.http.base import BaseController
@@ -29,7 +29,7 @@ class StatusController(BaseController):
     guide: 'http-client',
     label: 'HTTP client',
     fileName: 'app/http/controllers/catalog_controller.py',
-    command: 'make:http-controller CatalogController --api',
+    command: 'make:http-controller catalog --api',
     source: 'http_controller.stub',
     code: `from orionis.http import JSONResponse, response
 from orionis.http.base import BaseController
@@ -44,16 +44,86 @@ class CatalogController(BaseController):
         return response.json(result.throw().json())`,
   },
   {
+    id: 'realtime',
+    guide: 'realtime/groups-and-deployment',
+    label: 'Realtime',
+    fileName: 'app/realtime/hubs/notification_hub.py',
+    command: 'make:realtime-hub notification',
+    source: 'realtime_hub.stub',
+    code: `from orionis.realtime import Hub, remote
+
+class NotificationHub(Hub):
+
+    @remote
+    async def announce(self, text: str) -> int:
+        delivery = await self.clients.others.send("announcement", text)
+        return delivery.sent
+
+# routes/websocket.py
+# Route.hub("/realtime/notifications", NotificationHub)`,
+  },
+  {
+    id: 'websocket',
+    guide: 'realtime/websocket',
+    label: 'WebSocket',
+    fileName: 'app/realtime/sockets/echo_socket.py',
+    command: 'make:realtime-socket echo',
+    source: 'realtime_socket.stub',
+    code: `from orionis.http import WebSocket, WebSocketDisconnected
+
+class EchoSocket:
+
+    async def __call__(self, socket: WebSocket) -> None:
+        try:
+            await socket.accept()
+            while True:
+                message = await socket.receiveText()
+                await socket.sendText(message)
+        except WebSocketDisconnected:
+            return
+        finally:
+            await socket.close()
+
+# routes/websocket.py
+# Route.websocket("/ws/echo", EchoSocket)`,
+  },
+  {
+    id: 'sse',
+    guide: 'realtime/streaming-and-sse',
+    label: 'SSE',
+    fileName: 'app/http/controllers/progress_controller.py',
+    command: 'make:http-controller progress --invoke',
+    source: 'http_controller.stub',
+    code: `import asyncio
+from collections.abc import AsyncIterator
+from orionis.http import EventStreamResponse, ServerSentEvent, response
+from orionis.http.base import BaseController
+
+class ProgressController(BaseController):
+
+    async def __call__(self) -> EventStreamResponse:
+        async def events() -> AsyncIterator[ServerSentEvent]:
+            for percent in (25, 50, 75, 100):
+                await asyncio.sleep(0.5)
+                yield ServerSentEvent(event="progress", data=str(percent))
+            yield ServerSentEvent(event="done", data="complete")
+
+        return response.eventStream(events())
+
+# routes/api.py
+# Route.get("/progress", ProgressController)`,
+  },
+  {
     id: 'orm',
     guide: 'orm/models-and-attributes',
     label: 'ORM',
-    fileName: 'app/models/user.py',
-    command: 'make:model User',
+    fileName: 'app/models/customer.py',
+    command: 'make:model customer',
     source: 'model.stub',
     code: `from typing import ClassVar
 from orionis.orm import Integer, Model, String
 
-class User(Model):
+class Customer(Model):
     id = Integer().primary().autoIncrement()
     name = String(120)
     status = String(50)
@@ -63,22 +133,42 @@ class User(Model):
     timestamps = False
 
 
-async def active_users():
-    data = await User.where("status", "active").get()
-    return data`,
+async def active_customers():
+    return await Customer.where("status", "active").get()`,
+  },
+  {
+    id: 'cache',
+    guide: 'cache/caching-values',
+    label: 'Cache',
+    fileName: 'app/http/controllers/user_stats_controller.py',
+    command: 'make:http-controller user_stats --invoke --api',
+    source: 'http_controller.stub',
+    code: `from app.models.user import User
+from orionis.cache.contracts import ICacheManager
+from orionis.http import JSONResponse
+from orionis.http.base import BaseController
+
+class UserStatsController(BaseController):
+
+    async def __call__(self, cache: ICacheManager) -> JSONResponse:
+        async def count_users() -> int:
+            return await User.query().count()
+
+        total = await cache.remember("users:count", 60, count_users)
+        return JSONResponse({"users": total})`,
   },
   {
     id: 'queues',
     guide: 'queues/jobs-and-dispatch',
     label: 'Queues',
-    fileName: 'app/jobs/process_invoice.py',
-    command: 'make:job ProcessInvoice',
+    fileName: 'app/jobs/process_invoice_job.py',
+    command: 'make:job process_invoice',
     source: 'job.stub',
     code: `from typing import ClassVar
 from orionis.logging.contracts.logger import ILogger
 from orionis.queues import BaseJob
 
-class ProcessInvoice(BaseJob):
+class ProcessInvoiceJob(BaseJob):
 
     __slots__ = ("record_id",)
 
@@ -98,7 +188,7 @@ class ProcessInvoice(BaseJob):
     guide: 'mcp/servers-and-routes',
     label: 'MCP',
     fileName: 'app/mcp/servers/orionis_server.py',
-    command: 'make:mcp-server OrionisServer',
+    command: 'make:mcp-server orionis',
     source: 'mcp_server.stub',
     code: `from orionis.mcp import Server
 
@@ -117,7 +207,7 @@ class OrionisServer(Server):
     guide: 'console/commands-and-arguments',
     label: 'Console',
     fileName: 'app/console/commands/greet_command.py',
-    command: 'make:console-command GreetCommand',
+    command: 'make:console-command greet --signature app:greet',
     source: 'console_command.stub',
     code: `from typing import ClassVar
 from orionis.console import Argument
@@ -141,13 +231,13 @@ class GreetCommand(BaseCommand):
     id: 'middleware',
     guide: 'http/middleware',
     label: 'Middleware',
-    fileName: 'app/http/middleware/powered_by.py',
-    command: 'make:http-middleware PoweredBy',
+    fileName: 'app/http/middleware/powered_by_middleware.py',
+    command: 'make:http-middleware powered_by',
     source: 'http_middleware.stub',
     code: `from orionis.http import BaseMiddleware, NextCallable
 from orionis.http import Request, Response
 
-class PoweredBy(BaseMiddleware):
+class PoweredByMiddleware(BaseMiddleware):
 
     async def handle(
         self,
@@ -162,8 +252,8 @@ class PoweredBy(BaseMiddleware):
     id: 'mail',
     guide: 'mail/composing-mail',
     label: 'Mail',
-    fileName: 'app/mail/welcome_mail.py',
-    command: 'make:mail WelcomeMail',
+    fileName: 'app/notifications/welcome_mail.py',
+    command: 'make:mail welcome',
     source: 'mail.stub',
     code: `from orionis.mail import Content, Envelope, Mailable
 
@@ -183,7 +273,7 @@ class WelcomeMail(Mailable):
     guide: 'testing/writing-and-running-tests',
     label: 'Tests',
     fileName: 'tests/test_arithmetic.py',
-    command: 'make:test TestArithmetic',
+    command: 'make:test arithmetic',
     source: 'test.stub',
     code: `from orionis.test import TestCase
 
@@ -199,8 +289,8 @@ class TestArithmetic(TestCase):
     id: 'migrations',
     guide: 'database/migrations',
     label: 'Migrations',
-    fileName: 'database/migrations/create_scheduler_tasks_table.py',
-    command: 'make:database-migration CreateSchedulerTasksTable',
+    fileName: 'database/migrations/m20261203181730_create_scheduler_tasks_table.py',
+    command: 'make:database-migration create_scheduler_tasks_table',
     source: 'database_migration.stub',
     code: `from orionis.database import Migration
 from orionis.support.facades import Schema
@@ -222,7 +312,7 @@ class CreateSchedulerTasksTable(Migration):
     guide: 'application/container/facades',
     label: 'Facades',
     fileName: 'app/facades/my_service.py',
-    command: 'make:facade MyService --accessor my-service',
+    command: 'make:facade my_service --accessor my-service',
     source: 'facade.stub',
     code: `from orionis.container.facades.facade import Facade
 

@@ -1,14 +1,17 @@
 'use client';
 
-import { Layers3, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import { CircuitBoard, Layers3, Minus, Move, Pause, Play, Plus, RotateCcw } from 'lucide-react';
+import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import { useEffect, useId, useRef, useState } from 'react';
+import { asset } from '@/lib/asset';
 import { lifecycleSequence, phaseDuration } from './architecture/lifecycle';
 import { MAX_SCENE_ZOOM, MIN_SCENE_ZOOM } from './architecture/scene-camera';
 
 interface ArchitectureSceneProps {
   labels: {
     description: string;
+    title: string;
     pause: string;
     play: string;
     expand: string;
@@ -27,6 +30,7 @@ interface ArchitectureSceneProps {
 export function ArchitectureScene({ labels }: ArchitectureSceneProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stepsRef = useRef<HTMLOListElement>(null);
   const settingsRef = useRef({
     paused: false,
     expanded: false,
@@ -71,10 +75,12 @@ export function ArchitectureScene({ labels }: ArchitectureSceneProps) {
       const scene = createReactorScene({
         canvas,
         host,
-        dark: resolvedTheme === 'dark',
         settings: settingsRef.current,
         timeline: timelineRef,
         onPhase: setPhase,
+        onPhaseProgress: (fraction) => {
+          stepsRef.current?.style.setProperty('--phase-progress', String(fraction));
+        },
         onReducedMotion: () => setPaused(true),
         onContextLost: () => updateStatus('fallback'),
         onReady: () => updateStatus('ready'),
@@ -128,35 +134,11 @@ export function ArchitectureScene({ labels }: ArchitectureSceneProps) {
       aria-busy={status === 'loading'}
       aria-hidden={status === 'loading'}
     >
-      <div className="scene-heading" aria-hidden="true">
-        <span>
-          <span className="scene-status-dot" />
-          {labels.lifecycle}
-        </span>
-        <span>01 — 05</span>
-      </div>
-      <div ref={viewportRef} className="scene-viewport">
-        <div className="scene-instrument" aria-hidden="true">
-          <span className="scene-corner scene-corner-top" />
-          <span className="scene-corner scene-corner-bottom" />
+      <div className="scene-header">
+        <div className="scene-heading">
+          <CircuitBoard size={18} aria-hidden="true" />
+          {labels.title}
         </div>
-        <canvas
-          ref={canvasRef}
-          role="img"
-          aria-label={labels.description}
-          aria-describedby={instructionsId}
-          aria-hidden={status !== 'ready'}
-        />
-        {status === 'fallback' && (
-          <p className="scene-unavailable" role="img" aria-label={labels.description}>
-            {labels.unavailable}
-          </p>
-        )}
-      </div>
-      <div className="scene-toolbar">
-        <span className="scene-interact" id={instructionsId}>
-          {labels.interact}
-        </span>
         <div className="scene-controls">
           <div className="scene-zoom-controls">
             <button
@@ -224,19 +206,47 @@ export function ArchitectureScene({ labels }: ArchitectureSceneProps) {
           </button>
         </div>
       </div>
+      <div ref={viewportRef} className="scene-viewport">
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={labels.description}
+          aria-describedby={instructionsId}
+          aria-hidden={status !== 'ready'}
+        />
+        {status === 'fallback' && (
+          <>
+            <Image
+              className="scene-static-board"
+              src={asset('/images/architecture-board.webp')}
+              alt={labels.description}
+              fill
+              sizes="(max-width: 759px) 100vw, 56vw"
+            />
+            <p className="scene-unavailable">{labels.unavailable}</p>
+          </>
+        )}
+        <span className="scene-interact" id={instructionsId}>
+          <Move size={12} aria-hidden="true" />
+          {labels.interact}
+        </span>
+      </div>
       <div className="scene-lifecycle" role="group" aria-label={labels.lifecycle}>
         <div
           className="scene-phase-detail"
           aria-live={paused ? 'polite' : 'off'}
           aria-atomic="true"
         >
-          <span className="scene-phase-number">0{phase + 1}</span>
+          <span className="scene-phase-number" aria-hidden="true">
+            0{phase + 1}
+            <span> / 05</span>
+          </span>
           <div>
             <span className="scene-phase-scope">{labels.steps[phase].scope}</span>
             <p>{labels.steps[phase].description}</p>
           </div>
         </div>
-        <ol className="scene-steps">
+        <ol ref={stepsRef} className="scene-steps">
           {labels.steps.map((step, index) => (
             <li key={step.title}>
               <button
@@ -247,10 +257,7 @@ export function ArchitectureScene({ labels }: ArchitectureSceneProps) {
                 <span className="scene-step-track">
                   <span />
                 </span>
-                <span className="scene-step-label">
-                  <span aria-hidden="true">0{index + 1}</span>
-                  {step.title}
-                </span>
+                <span className="scene-step-label">{step.title}</span>
               </button>
             </li>
           ))}

@@ -21,26 +21,42 @@ function decodeText(text: string): string {
   return text.replace(/&(?:amp|lt|gt|quot|apos|#x27|#39);/g, (entity) => escapedCharacters[entity]);
 }
 
-/** Convert the highlighter's span-only output into React elements on the server. */
+/** Render logical lines while retaining the highlighter's nested syntax scopes. */
 export function highlightedCodeNodes(markup: string): ReactNode {
-  const nodes: ReactNode[] = [];
+  const lines: ReactNode[] = [];
   const stack: SpanFrame[] = [];
+  let lineNodes: ReactNode[] = [];
   let offset = 0;
 
-  function append(node: ReactNode) {
-    const parent = stack.at(-1);
-    (parent ? parent.children : nodes).push(node);
+  function flushSpan(depth: number) {
+    const frame = stack[depth];
+    const parentNodes = stack[depth - 1]?.children ?? lineNodes;
+    parentNodes.push(
+      <span key={frame.offset} className={frame.className}>
+        {frame.children}
+      </span>,
+    );
+    frame.children = [];
+  }
+
+  function finishLine(ending: string) {
+    // A token can continue on the next line, e.g. a triple-quoted Python string.
+    for (let depth = stack.length - 1; depth >= 0; depth--) flushSpan(depth);
+    const number = lines.length + 1;
+    lines.push(
+      <span className="code-line" data-line={number} key={number}>
+        {lineNodes}
+        {ending}
+      </span>,
+    );
+    lineNodes = [];
   }
 
   while (offset < markup.length) {
     if (markup.startsWith('</span>', offset)) {
-      const frame = stack.pop();
-      if (!frame) throw new TypeError('Unexpected closing syntax-highlight span.');
-      append(
-        <span key={frame.offset} className={frame.className}>
-          {frame.children}
-        </span>,
-      );
+      if (!stack.length) throw new TypeError('Unexpected closing syntax-highlight span.');
+      flushSpan(stack.length - 1);
+      stack.pop();
       offset += '</span>'.length;
     } else if (markup[offset] === '<') {
       const span = openingSpan.exec(markup.slice(offset));
@@ -50,11 +66,16 @@ export function highlightedCodeNodes(markup: string): ReactNode {
     } else {
       const nextTag = markup.indexOf('<', offset);
       const end = nextTag === -1 ? markup.length : nextTag;
-      append(decodeText(markup.slice(offset, end)));
+      const segments = decodeText(markup.slice(offset, end)).split('\n');
+      for (const [index, segment] of segments.entries()) {
+        if (index > 0) finishLine('\n');
+        if (segment) (stack.at(-1)?.children ?? lineNodes).push(segment);
+      }
       offset = end;
     }
   }
 
   if (stack.length) throw new TypeError('Unclosed syntax-highlight span.');
-  return nodes;
+  finishLine('');
+  return lines;
 }

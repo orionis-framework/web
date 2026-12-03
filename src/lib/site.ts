@@ -12,6 +12,7 @@ export const site = {
   url: 'https://orionis-framework.com',
   installCommand: 'uvx --from orionis-installer orionis new',
   socialImage: '/images/seo/seo.png',
+  sponsorshipEmail: 'raulmauriciounate@gmail.com',
   granian: {
     url: 'https://github.com/emmett-framework/granian',
     logo: '/images/brands/granian.png',
@@ -19,6 +20,7 @@ export const site = {
   },
   repo: 'https://github.com/orionis-framework/framework',
   docs: 'https://docs.orionis-framework.com',
+  inertia: 'https://inertiajs.com/',
   apiReference: 'https://api.orionis-framework.com/',
   inspector: 'https://inspector.orionis-framework.com',
   pypi: 'https://pypi.org/project/orionis/',
@@ -34,6 +36,7 @@ export type DocumentationPage =
   | 'application/paths-and-caching'
   | 'authentication'
   | 'cache'
+  | 'cache/caching-values'
   | 'console'
   | 'console/commands-and-arguments'
   | 'console/task-scheduling'
@@ -55,7 +58,10 @@ export type DocumentationPage =
   | 'queues'
   | 'queues/jobs-and-dispatch'
   | 'realtime'
+  | 'realtime/groups-and-deployment'
   | 'realtime/hubs-and-methods'
+  | 'realtime/streaming-and-sse'
+  | 'realtime/websocket'
   | 'sessions'
   | 'storage'
   | 'testing'
@@ -88,6 +94,7 @@ export const nav: { key: string; href: string }[] = [
   { key: 'architecture', href: '#architecture' },
   { key: 'examples', href: '#examples' },
   { key: 'ecosystem', href: '#ecosystem' },
+  { key: 'sponsors', href: '#sponsors' },
 ];
 
 const metadataContent: Record<Locale, { title: string; description: string }> = {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { PerspectiveCamera, Vector3 } from 'three';
 import {
+  boardView,
   MAX_SCENE_ZOOM,
   MIN_SCENE_ZOOM,
   clampSceneZoom,
@@ -38,12 +40,36 @@ describe('scene zoom controls', () => {
 });
 
 describe('initial scene framing', () => {
-  it.each([0.5, 1, 1.6, 2.8])('fits the full model at aspect ratio %s', (aspect) => {
-    const distance = fitSceneDistance(aspect);
-    const visibleHeight = 2 * distance * Math.tan((34 * Math.PI) / 360);
-    expect(visibleHeight).toBeGreaterThanOrEqual(8.2 - 1e-10);
-    expect(visibleHeight * aspect).toBeGreaterThanOrEqual(11 - 1e-10);
-  });
+  it.each([0.5, 1, 1.55, 1.85, 2.8])(
+    'keeps the moving board and raised lid in frame at aspect ratio %s',
+    (aspect) => {
+      const distance = fitSceneDistance(aspect);
+      const camera = new PerspectiveCamera(boardView.fov, aspect, 0.1, 100);
+      const target = new Vector3(...boardView.target);
+      camera.position
+        .copy(target)
+        .addScaledVector(new Vector3(...boardView.direction).normalize(), distance);
+      camera.lookAt(target);
+      camera.updateMatrixWorld();
+
+      for (const [halfWidth, y, halfDepth] of [
+        [5.18, -1.12, 3.34],
+        [1.41, 1.81, 1.41],
+      ]) {
+        for (const x of [-halfWidth, halfWidth]) {
+          for (const z of [-halfDepth, halfDepth]) {
+            for (const yaw of [-boardView.sweepAngle, 0, boardView.sweepAngle]) {
+              const point = new Vector3(x, y, z)
+                .applyAxisAngle(new Vector3(0, 1, 0), yaw)
+                .project(camera);
+              expect(Math.abs(point.x)).toBeLessThan(0.97);
+              expect(Math.abs(point.y)).toBeLessThan(0.97);
+            }
+          }
+        }
+      }
+    },
+  );
 
   it('moves back in a narrow viewport and when a narrower lens is used', () => {
     expect(fitSceneDistance(0.5)).toBeGreaterThan(fitSceneDistance(2));

@@ -31,6 +31,46 @@ describe('highlighted code nodes', () => {
     expect(container.querySelector('span.hljs-string')).toBeInTheDocument();
   });
 
+  it('preserves multiline Python tokens, empty lines, and the trailing newline', () => {
+    const highlighter = hljs.newInstance();
+    highlighter.registerLanguage('python', python);
+    const code = 'message = f"""first\n\n  {name}\nlast"""\n\n';
+    const markup = highlighter.highlight(code, { language: 'python' }).value;
+    const { container } = render(<code>{highlightedCodeNodes(markup)}</code>);
+    const lines = Array.from(container.querySelectorAll('code > .code-line'));
+
+    expect(container.textContent).toBe(code);
+    expect(lines.map((line) => line.getAttribute('data-line'))).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+    ]);
+    expect(lines.map((line) => line.textContent)).toEqual([
+      'message = f"""first\n',
+      '\n',
+      '  {name}\n',
+      'last"""\n',
+      '\n',
+      '',
+    ]);
+    expect(lines[0].querySelector('.hljs-string')?.textContent).toBe('f"""first');
+    expect(lines[2].querySelector('.hljs-string .hljs-subst')?.textContent).toBe('{name}');
+    expect(lines[3].querySelector('.hljs-string')?.textContent).toBe('last"""');
+  });
+
+  it('reopens every active syntax scope when a nested token crosses a line break', () => {
+    const markup = '\n<span class="outer">a<span class="inner">b\nc</span>d</span>e';
+    const { container } = render(<code>{highlightedCodeNodes(markup)}</code>);
+
+    expect(container.textContent).toBe('\nab\ncde');
+    expect(container.querySelector('[data-line="2"] .outer .inner')?.textContent).toBe('b');
+    expect(container.querySelector('[data-line="3"] .outer .inner')?.textContent).toBe('c');
+    expect(container.querySelector('[data-line="3"] .outer')?.textContent).toBe('cd');
+  });
+
   it.each([
     '<script>alert(1)</script>',
     '<img src=x onerror="alert(1)">',

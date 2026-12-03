@@ -100,7 +100,6 @@ it('waits for the resolved theme and hides the previous theme until its replacem
   act(() => scenes[0].onReady());
   expect(view.container.firstElementChild).toHaveAttribute('data-state', 'loading');
   await waitFor(() => expect(scenes).toHaveLength(2));
-  expect(scenes[1].dark).toBe(true);
   act(() => scenes[1].onReady());
   expect(view.container.firstElementChild).toHaveAttribute('data-state', 'ready');
   expect(view.container.querySelector('.architecture-poster')).not.toBeInTheDocument();
@@ -232,9 +231,12 @@ describe.each([
     return labels;
   }
 
-  it('shows only a localized failure message and retains all five manual lifecycle controls', async () => {
+  it('shows the static board and retains all five manual lifecycle controls', async () => {
     const labels = await renderFallback();
-    expect(screen.getByRole('img', { name: labels.description })).toBeVisible();
+    expect(screen.getByRole('img', { name: labels.description })).toHaveAttribute(
+      'src',
+      expect.stringContaining('architecture-board.webp'),
+    );
     expect(screen.getByText(labels.unavailable)).toBeVisible();
     expect(document.querySelector('.architecture-poster')).not.toBeInTheDocument();
     const lifecycle = screen.getByRole('group', { name: labels.lifecycle });
