@@ -32,6 +32,9 @@ describe('HTTP benchmark', () => {
     );
     expect(server.querySelector('[role="status"]')?.textContent).toBe('Loading results…');
     expect(server.querySelector('.benchmark-highlight strong')?.textContent).toBe('—');
+    expect(server.querySelector('.benchmark-highlight small')?.textContent).toBe('—');
+    expect(server.querySelector('.benchmark-controls button')).toBeNull();
+    expect(server.querySelector('.benchmark-row span')?.textContent).toBe('—');
     for (const value of server.querySelectorAll('.benchmark-row b')) {
       expect(value.textContent).toBe('—');
     }
@@ -41,7 +44,10 @@ describe('HTTP benchmark', () => {
     });
     const updated = {
       ...snapshot,
-      results: snapshot.results.map((row) => ({ ...row, requests_per_second: 41000 })),
+      settings: { ...snapshot.settings, workers: [8] },
+      results: snapshot.results
+        .filter((row) => row.workers === 1)
+        .map((row) => ({ ...row, workers: 8, requests_per_second: 41000 })),
     };
     vi.stubGlobal('fetch', (url: string) =>
       url.includes('/environment.json') ? metadata : Promise.resolve(Response.json(updated)),
@@ -49,11 +55,17 @@ describe('HTTP benchmark', () => {
     render(<BenchmarkSection locale="en" />);
     expect(metric()).toBe('—');
     expect(screen.getByRole('status')).toHaveTextContent('Loading results…');
+    expect(screen.queryByRole('group', { name: 'Workers' })).not.toBeInTheDocument();
     const initialRows = document.querySelectorAll('.benchmark-row').length;
     await act(async () => {
       release(Response.json(newerEnvironment));
     });
     expect(metric()).toBe('41,000');
+    expect(screen.getByRole('button', { name: '8 workers' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByText('Best Orionis result with 8 workers.')).toBeVisible();
     expect(document.querySelectorAll('.benchmark-row')).toHaveLength(initialRows);
     expect(screen.getByRole('status')).toHaveTextContent('Explore the run');
   });
@@ -65,6 +77,10 @@ describe('HTTP benchmark', () => {
     const status = screen.getByRole('status');
     await waitFor(() => expect(status).toHaveTextContent('Resultado guardado'));
     expect(status.querySelector('time')).toHaveAttribute('datetime', environment.recorded_at);
+    expect(screen.getByRole('button', { name: '1 worker' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(metric()).toMatch(/\d/);
     fetchMock.mockImplementation(lookup());
     fireEvent(window, new Event('online'));

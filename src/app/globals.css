@@ -1324,14 +1324,6 @@ button:disabled {
   margin-top: 3px;
   color: var(--capability-tone);
 }
-.feature-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-  margin-top: auto;
-  padding-top: 18px;
-}
 .guide-button {
   min-height: 42px;
   padding: 8px 13px;
@@ -1339,8 +1331,10 @@ button:disabled {
 }
 .inspector-link {
   display: inline-flex;
+  align-self: flex-start;
   align-items: center;
   gap: 5px;
+  margin-top: 18px;
   min-height: 42px;
   color: var(--primary);
   font-size: 13px;
@@ -1348,15 +1342,6 @@ button:disabled {
 }
 .inspector-link:hover {
   text-decoration: underline;
-}
-.architecture-details article,
-.ecosystem-item > div {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.ecosystem-item > div {
-  align-self: stretch;
 }
 .editor-guide {
   padding: 14px 18px;
@@ -2631,6 +2616,10 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+.benchmark-controls > div:empty {
+  inline-size: min(100%, 16.5rem);
+  min-block-size: 1.75rem;
 }
 .benchmark-controls button {
   padding: 4px 10px;

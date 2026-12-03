@@ -23,8 +23,12 @@ function subscribeToYear(onChange: () => void) {
   return () => window.clearTimeout(timer);
 }
 
-export function FooterCopyright({ buildYear }: { buildYear: number }) {
+export function FooterCopyright() {
   const translate = useTranslations('Home.footer');
-  const year = useSyncExternalStore(subscribeToYear, currentYear, () => buildYear);
-  return <p>{translate('copyright', { year, name: site.author })}</p>;
+  const year = useSyncExternalStore<number | null>(subscribeToYear, currentYear, () => null);
+  return (
+    <p>
+      {translate('copyright', { years: year === null ? '' : `2023 - ${year} `, name: site.author })}
+    </p>
+  );
 }

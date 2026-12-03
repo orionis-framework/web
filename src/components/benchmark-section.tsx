@@ -10,6 +10,10 @@ const source =
 const evidence =
   'https://github.com/orionis-framework/framework/tree/benchmark-results/http-compare';
 const savedRun = { summary: snapshot, environment, confirmed: false };
+const loadingRows = Array.from({ length: 5 }, (_, index) => ({
+  framework: `placeholder-${index}`,
+  metrics: null,
+}));
 
 export function BenchmarkSection({ locale }: { locale: Locale }) {
   const es = locale === 'es';
@@ -107,14 +111,14 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
-  const workerOptions = run?.summary.settings.workers ?? snapshot.settings.workers;
+  const workerOptions = run?.summary.settings.workers ?? [];
   const workers = workerOptions.includes(selectedWorkers) ? selectedWorkers : workerOptions[0];
   const rows = (run?.summary.results ?? [])
     .filter((r) => r.workers === workers && r.status === 'ok')
     .sort((a, b) => b.requests_per_second - a.requests_per_second);
   const chartRows = run
     ? rows.map((metrics) => ({ framework: metrics.framework, metrics }))
-    : snapshot.settings.frameworks.map((framework) => ({ framework, metrics: null }));
+    : loadingRows;
   const top = rows[0]?.requests_per_second || 1;
   const orionis = rows.find((r) => r.framework.startsWith('orionis'));
   const number = (n: number, digits = 0) =>
@@ -160,13 +164,12 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
               </>
             )}
           </span>
-          <div role="group" aria-label="Workers">
+          <div role="group" aria-label="Workers" aria-hidden={!run}>
             {workerOptions.map((w) => (
               <button
                 key={w}
                 type="button"
                 aria-pressed={workers === w}
-                disabled={!run}
                 onClick={() => setSelectedWorkers(w)}
               >
                 {w} {w === 1 ? 'worker' : 'workers'}
@@ -191,8 +194,14 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
               {es ? 'latencia media' : 'mean latency'}
             </p>
             <small>
-              {es ? 'Mejor resultado de Orionis con' : 'Best Orionis result with'} {workers}{' '}
-              {workers === 1 ? 'worker' : 'workers'}.
+              {run ? (
+                <>
+                  {es ? 'Mejor resultado de Orionis con' : 'Best Orionis result with'} {workers}{' '}
+                  {workers === 1 ? 'worker' : 'workers'}.
+                </>
+              ) : (
+                '—'
+              )}
             </small>
           </div>
           <div className="benchmark-chart">
@@ -207,9 +216,9 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
                 : 'Orionis (ASGI and RSGI) with Granian · FastAPI, Litestar and Starlette with Uvicorn.'}
             </p>
             {chartRows.map(({ framework, metrics }) => (
-              <div className="benchmark-row" key={framework}>
+              <div className="benchmark-row" key={framework} aria-hidden={!metrics}>
                 <div>
-                  <span>{name(framework)}</span>
+                  <span>{metrics ? name(framework) : '—'}</span>
                   <b>{metrics ? number(metrics.requests_per_second) : '—'}</b>
                 </div>
                 <div className="benchmark-track">
@@ -270,15 +279,6 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
             <a href={evidence}>{es ? 'Ver todas las pruebas ↗' : 'Explore the evidence ↗'}</a>
             <a href={source + 'environment.json'}>
               {es ? 'Entorno completo ↗' : 'Full environment ↗'}
-            </a>
-            <a
-              href={
-                es
-                  ? 'https://docs.orionis-framework.com/es/getting-started'
-                  : 'https://docs.orionis-framework.com/en/getting-started'
-              }
-            >
-              {es ? 'Empieza con Orionis →' : 'Get started with Orionis →'}
             </a>
           </div>
         </details>

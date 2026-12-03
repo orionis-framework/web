@@ -8,7 +8,6 @@ import { FooterCopyright } from './footer-copyright';
 import { ProjectStats } from './project-stats';
 import type { Locale } from '@/i18n/routing';
 import { asset } from '@/lib/asset';
-import { loadProjectStats } from '@/lib/project-stats';
 import { documentationUrl, inspectorUrl, site } from '@/lib/site';
 import styles from './home-cosmo.module.css';
 
@@ -18,10 +17,7 @@ interface SiteFooterProps {
 }
 
 export async function SiteFooter({ locale, showGettingStarted = false }: SiteFooterProps) {
-  const [translate, stats] = await Promise.all([
-    getTranslations({ locale, namespace: 'Home' }),
-    loadProjectStats({ cache: 'default' }),
-  ]);
+  const translate = await getTranslations({ locale, namespace: 'Home' });
   const docsUrl = documentationUrl(locale);
   const cosmoUrl = asset(`/${locale}/cosmo/`);
   const installCommand = site.installCommand;
@@ -35,10 +31,6 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
         { label: translate('nav.docs'), href: docsUrl },
         { label: translate('footer.api'), href: site.apiReference },
         { label: translate('nav.inspector'), href: inspectorUrl(locale) },
-        {
-          label: translate('footer.installation'),
-          href: documentationUrl(locale, 'getting-started/installation'),
-        },
       ],
     },
     {
@@ -85,10 +77,6 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
               </h2>
               <p>{translate('start.description')}</p>
               <div className="hero-actions">
-                <a href={docsUrl} className="button button-primary">
-                  {translate('hero.docsCta')}
-                  <ArrowRight size={17} aria-hidden="true" />
-                </a>
                 <a
                   href={site.repo}
                   className="button button-footer"
@@ -127,7 +115,6 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
             </a>
             <p>{translate('footer.description')}</p>
             <ProjectStats
-              initialStats={stats}
               locale={locale}
               starsLabel={translate('footer.stars')}
               versionLabel={translate('footer.version')}
@@ -164,7 +151,7 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
           ORIONIS<span>.</span>
         </div>
         <div className="footer-bottom">
-          <FooterCopyright buildYear={new Date().getUTCFullYear()} />
+          <FooterCopyright />
           <span>
             <span className="status-mark" aria-hidden="true" />
             {translate('footer.madeFor')}

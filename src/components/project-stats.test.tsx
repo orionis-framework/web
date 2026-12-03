@@ -1,4 +1,5 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ProjectStats } from './project-stats';
 
@@ -7,144 +8,96 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function jsonResponse(payload: unknown) {
-  return new Response(JSON.stringify(payload), {
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-function mockStats(version: string | null) {
-  const fetchMock = vi
-    .fn()
-    .mockResolvedValueOnce(jsonResponse({ stargazers_count: 23 }))
-    .mockResolvedValueOnce(jsonResponse({ info: { version } }));
-  vi.stubGlobal('fetch', fetchMock);
-  return fetchMock;
-}
-
-function renderStats(version: string | null) {
-  return render(
-    <ProjectStats
-      initialStats={{ stars: 23, version }}
-      locale="es"
-      starsLabel="Stars"
-      versionLabel="PyPI version"
-      unavailableLabel="Unavailable"
-    />,
-  );
-}
+const cards = (
+  <ProjectStats
+    locale="es"
+    starsLabel="Estrellas en GitHub"
+    versionLabel="Última versión en PyPI"
+    unavailableLabel="Consultar fuente"
+  />
+);
 
 describe('project statistics display', () => {
-  it.each(['0.900.0', '1.0.0rc1', '1.0.0', '2.0.0'])(
-    'reveals the confirmed PyPI version %s after the lookup',
-    async (version) => {
-      mockStats(version);
-      renderStats(version);
-
-      const pypiCard = screen.getByRole('link', { name: /PyPI/ });
-      expect(pypiCard).toHaveAttribute('aria-busy', 'true');
-      expect(screen.queryByText(`v${version}`)).not.toBeInTheDocument();
-      expect(screen.getByText('PyPI')).toBeVisible();
-      expect(screen.getByText('23')).toBeVisible();
-      await waitFor(() => expect(screen.getByText(`v${version}`)).toBeVisible());
-      expect(pypiCard).toHaveAttribute('aria-busy', 'false');
-    },
-  );
-
-  it('shows an unavailable label only after the lookup has no known PyPI version', async () => {
-    mockStats(null);
-    renderStats(null);
-
-    const pypiCard = screen.getByRole('link', { name: /PyPI/ });
-    expect(screen.getByText('PyPI')).toBeVisible();
-    expect(screen.queryByText('Unavailable')).not.toBeInTheDocument();
-    expect(screen.getByText('PyPI version')).toBeVisible();
-    await waitFor(() => expect(pypiCard).toHaveAttribute('aria-busy', 'false'));
-    expect(screen.getByText('Unavailable')).toBeVisible();
-  });
-
-  it('never flashes the stale build version while waiting for the latest PyPI response', async () => {
-    let resolvePyPI!: (response: Response) => void;
-    const pendingPyPI = new Promise<Response>((resolve) => {
-      resolvePyPI = resolve;
-    });
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(jsonResponse({ stargazers_count: 23 }))
-      .mockReturnValueOnce(pendingPyPI);
+  it('renders only the source links and metric labels in the static export', () => {
+    const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    renderStats('0.803.0');
-    const pypiCard = screen.getByRole('link', { name: /PyPI/ });
-    expect(screen.queryByText('v0.803.0')).not.toBeInTheDocument();
-    expect(screen.getByText('PyPI')).toBeVisible();
-    expect(pypiCard).toHaveAttribute('aria-busy', 'true');
+    const html = new DOMParser().parseFromString(renderToString(cards), 'text/html');
 
-    await act(async () => {
-      resolvePyPI(jsonResponse({ info: { version: '1.0.9' } }));
-    });
-
-    await waitFor(() => expect(screen.getByText('v1.0.9')).toBeVisible());
-    expect(screen.queryByText('v0.803.0')).not.toBeInTheDocument();
-    expect(pypiCard).toHaveAttribute('aria-busy', 'false');
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      'https://api.github.com/repos/orionis-framework/framework',
-      'https://pypi.org/pypi/orionis/json',
+    expect(Array.from(html.querySelectorAll('.stat-value'), (value) => value.textContent)).toEqual([
+      'GitHub',
+      'PyPI',
     ]);
+    expect(html.body.textContent).not.toMatch(/\d/);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('loads the latest PyPI version when the initial version is missing', async () => {
-    mockStats('1.0.0');
-    renderStats(null);
-    expect(screen.getByText('PyPI')).toBeVisible();
-
-    await waitFor(() => expect(screen.getByText('v1.0.0')).toBeVisible());
-    expect(screen.queryByText('Unavailable')).not.toBeInTheDocument();
-  });
-
-  it.each([null, '0.900.0'])(
-    'preserves the known version %s when PyPI is unavailable',
+  it.each(['0.900.0', '1.0.0rc1', '1.0.0', '2.0.0'])(
+    'reveals only the confirmed star count and version %s after the lookup',
     async (version) => {
-      const fetchMock = vi
-        .fn()
-        .mockResolvedValueOnce(jsonResponse({ stargazers_count: 42 }))
-        .mockRejectedValueOnce(new TypeError('Network error'));
-      vi.stubGlobal('fetch', fetchMock);
-      renderStats(version);
+      let resolveGitHub!: (response: Response) => void;
+      const github = new Promise<Response>((resolve) => {
+        resolveGitHub = resolve;
+      });
+      vi.stubGlobal(
+        'fetch',
+        vi
+          .fn()
+          .mockReturnValueOnce(github)
+          .mockResolvedValueOnce(Response.json({ info: { version } })),
+      );
+      render(cards);
 
-      const pypiCard = screen.getByRole('link', { name: /PyPI/ });
-      expect(pypiCard).toHaveAttribute('aria-busy', 'true');
-      expect(screen.getByText('PyPI')).toBeVisible();
-      if (version !== null) expect(screen.queryByText(`v${version}`)).not.toBeInTheDocument();
-      await waitFor(() => expect(screen.getByText('42')).toBeVisible());
-      expect(pypiCard).toHaveAttribute('aria-busy', 'false');
-      if (version === null) {
-        expect(screen.getByText('PyPI')).toBeVisible();
-        expect(screen.getByText('Unavailable')).toBeVisible();
-      } else {
-        expect(screen.getByText(`v${version}`)).toBeVisible();
-      }
+      const starsCard = screen.getByRole('link', { name: /GitHub/ });
+      const versionCard = screen.getByRole('link', { name: /PyPI/ });
+      expect(within(starsCard).getByText('GitHub', { selector: 'span' })).toBeVisible();
+      expect(within(versionCard).getByText('PyPI')).toBeVisible();
+      expect(screen.queryByText('Consultar fuente')).not.toBeInTheDocument();
+
+      await act(async () => {
+        resolveGitHub(Response.json({ stargazers_count: 12345 }));
+      });
+
+      expect(within(starsCard).getByText('12.345')).toBeVisible();
+      expect(within(versionCard).getByText(`v${version}`)).toBeVisible();
     },
   );
 
-  it('reveals the latest PyPI version even when GitHub cannot refresh', async () => {
+  it('keeps the GitHub source link after a rate limit and displays the PyPI version', async () => {
     vi.stubGlobal(
       'fetch',
       vi
         .fn()
         .mockResolvedValueOnce(new Response('{}', { status: 403 }))
-        .mockResolvedValueOnce(jsonResponse({ info: { version: '1.0.9' } })),
+        .mockResolvedValueOnce(Response.json({ info: { version: '1.0.9' } })),
     );
-    renderStats('0.803.0');
-    expect(screen.queryByText('v0.803.0')).not.toBeInTheDocument();
+    render(cards);
 
-    await waitFor(() => expect(screen.getByText('v1.0.9')).toBeVisible());
-    expect(screen.getByText('23')).toBeVisible();
-    expect(screen.queryByText('v0.803.0')).not.toBeInTheDocument();
+    expect(await screen.findByText('v1.0.9')).toBeVisible();
+    const starsCard = screen.getByRole('link', { name: /GitHub/ });
+    expect(within(starsCard).getByText('Consultar fuente')).toBeVisible();
+    expect(starsCard).not.toHaveTextContent(/\d/);
   });
 
-  it('cancels the refresh when the component unmounts', () => {
-    const fetchMock = mockStats('1.0.0');
-    const view = renderStats('0.900.0');
+  it('shows a confirmed zero count and keeps the PyPI source link on failure', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(Response.json({ stargazers_count: 0 }))
+        .mockRejectedValueOnce(new TypeError('Network error')),
+    );
+    render(cards);
+
+    expect(await screen.findByText('0')).toBeVisible();
+    const versionCard = screen.getByRole('link', { name: /PyPI/ });
+    expect(within(versionCard).getByText('Consultar fuente')).toBeVisible();
+    expect(versionCard).not.toHaveTextContent(/\d/);
+  });
+
+  it('cancels the lookup when the component unmounts', () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('Network error'));
+    vi.stubGlobal('fetch', fetchMock);
+    const view = render(cards);
     const signal = fetchMock.mock.calls[0][1].signal as AbortSignal;
     expect(signal.aborted).toBe(false);
 

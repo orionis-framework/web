@@ -74,7 +74,6 @@
     "title": "Conoce a Cosmo",
     "subtitle": "El lince estelar de Orionis.",
     "intro": "A Cosmo le encantan las estrellas. A veces las persigue, a veces consigue atrapar una y siempre lleva un par en las puntas de las orejas.",
-    "documentation": "Abrir documentación",
     "community": "Contribuir a Orionis",
     "gallery": "Cosmo en acción",
     "waveCaption": "Un saludo de Cosmo",
@@ -116,13 +115,13 @@
       "switchToDark": "Cambiar al tema oscuro"
     },
     "hero": {
-      "cosmoGreeting": "¿Tu primera vez con Orionis?",
-      "cosmoGuide": "Empieza por aquí.",
+      "cosmoGreeting": "¡Hola, soy Cosmo!",
+      "cosmoStory": "Explora mi galería",
       "eyebrow": "El framework Python async-first completo",
       "taglineFirst": "Deja de ensamblar.",
       "taglineSecond": "Empieza a crear.",
       "description": "Crea APIs en Python, llama a servicios externos y envía actualizaciones en tiempo real. La misma aplicación gestiona tus datos, trabajos en segundo plano y herramientas MCP.",
-      "docsCta": "Documentación",
+      "installCta": "Instalar Orionis",
       "githubCta": "GitHub",
       "starCta": "Dar Estrella",
       "starHint": "Abre el repositorio en GitHub y pulsa Star.",
@@ -173,6 +172,7 @@
       "title": "Un framework. Cada capa."
     },
     "examples": {
+      "guide": "Leer la documentación",
       "eyebrow": "La experiencia de desarrollo",
       "titleFirst": "Código expresivo.",
       "titleSecond": "Python de verdad.",
@@ -211,7 +211,6 @@
       }
     },
     "features": {
-      "guide": "Leer la documentación",
       "eyebrow": "El framework, conectado",
       "titleFirst": "Una base completa.",
       "titleSecond": "Ventajas en cada capa.",
@@ -268,7 +267,6 @@
       "description": "Python async-first. Un motor impulsado por Rust. Una arquitectura completa, abierta y hecha para construir.",
       "learn": "Aprende",
       "api": "Referencia de API",
-      "installation": "Instalación",
       "project": "Proyecto",
       "releases": "Releases",
       "community": "Comunidad",
@@ -280,7 +278,7 @@
       "unavailable": "Consultar fuente",
       "granianLicense": "Licencia de Granian",
       "madeFor": "Async-first. Rust-powered. Open source.",
-      "copyright": "© 2023 - {year} {name}. Licencia MIT."
+      "copyright": "© {years}{name}. Licencia MIT."
     },
     "inspector": {
       "cta": "Abrir Inspector"

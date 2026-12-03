@@ -28,7 +28,7 @@ The examples cover HTTP controllers, the outbound HTTP client, ORM, jobs, MCP se
 The footer creates Orionis projects with `uvx --from orionis-installer orionis new`.
 
 Titillium Web and JetBrains Mono are bundled locally in `src/app/fonts`; their OFL licenses are included in `public/licenses` and the static export. No font CDN is required at build time or in the browser.
-GitHub stars and the latest PyPI release are fetched from the official public APIs using Next.js's default build-fetch policy and refreshed in the browser with `no-store`. The release card shows the neutral PyPI name until the browser lookup settles, then reveals a single version, avoiding a stale-to-current version flash. Build data is used only as a fallback when that source fails. Each source can fail independently without breaking the page.
+The footer links to GitHub and PyPI in the static export. The browser fetches the star count and latest release from their official APIs with `no-store`. Each card displays its confirmed value or keeps the source link if the lookup fails.
 Canonical URLs, language alternatives, Open Graph, Twitter previews, and the sitemap are generated for both languages. Social previews use the local `public/images/seo/seo.png` image.
 
 ## Search Indexing

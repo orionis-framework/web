@@ -1,4 +1,3 @@
-import type { DocumentationGuide } from '@/lib/site';
 import type { Locale } from '@/i18n/routing';
 
 export type IconName =
@@ -36,7 +35,6 @@ export interface FeatureContent {
 
 export interface Feature {
   slug: string;
-  guide: DocumentationGuide;
   order: number;
   icon: IconName;
   accent: Accent;
@@ -46,7 +44,6 @@ export interface Feature {
 export const features: Feature[] = [
   {
     slug: 'http',
-    guide: 'http',
     order: 1,
     icon: 'server',
     accent: 'blue',
@@ -77,7 +74,6 @@ export const features: Feature[] = [
   },
   {
     slug: 'realtime',
-    guide: 'realtime/hubs-and-methods',
     order: 2,
     icon: 'radio',
     accent: 'cyan',
@@ -108,10 +104,6 @@ export const features: Feature[] = [
   },
   {
     slug: 'streams',
-    guide: {
-      page: 'realtime',
-      anchors: { en: 'choosing-the-right-flow', es: 'elegir-el-flujo-adecuado' },
-    },
     order: 3,
     icon: 'workflow',
     accent: 'cyan',
@@ -142,7 +134,6 @@ export const features: Feature[] = [
   },
   {
     slug: 'orm',
-    guide: 'orm',
     order: 4,
     icon: 'database',
     accent: 'blue',
@@ -173,7 +164,6 @@ export const features: Feature[] = [
   },
   {
     slug: 'cache',
-    guide: 'cache',
     order: 5,
     icon: 'layers',
     accent: 'gold',
@@ -204,7 +194,6 @@ export const features: Feature[] = [
   },
   {
     slug: 'queues',
-    guide: 'queues',
     order: 6,
     icon: 'blocks',
     accent: 'blue',
@@ -235,7 +224,6 @@ export const features: Feature[] = [
   },
   {
     slug: 'mcp',
-    guide: 'mcp',
     order: 7,
     icon: 'bot',
     accent: 'gold',
@@ -266,7 +254,6 @@ export const features: Feature[] = [
   },
   {
     slug: 'container',
-    guide: 'application/container',
     order: 8,
     icon: 'box',
     accent: 'cyan',
@@ -297,7 +284,6 @@ export const features: Feature[] = [
   },
   {
     slug: 'http-client',
-    guide: 'http-client',
     order: 9,
     icon: 'send',
     accent: 'blue',
@@ -328,13 +314,6 @@ export const features: Feature[] = [
   },
   {
     slug: 'inspector',
-    guide: {
-      page: 'mcp/testing',
-      anchors: {
-        en: 'inspect-an-http-server-in-the-browser',
-        es: 'inspeccionar-un-servidor-http-desde-el-navegador',
-      },
-    },
     order: 10,
     icon: 'scanSearch',
     accent: 'cyan',
@@ -375,7 +354,6 @@ export function featureContent(feature: Feature, locale: Locale): FeatureContent
 
 export interface EcosystemFeature {
   slug: string;
-  guide: DocumentationGuide;
   icon: IconName;
   content: Record<Locale, { title: string; summary: string }>;
 }
@@ -383,7 +361,6 @@ export interface EcosystemFeature {
 export const ecosystemFeatures: EcosystemFeature[] = [
   {
     slug: 'auth',
-    guide: 'authentication',
     icon: 'shieldCheck',
     content: {
       en: {
@@ -398,7 +375,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'schemas',
-    guide: 'validation',
     icon: 'badgeCheck',
     content: {
       en: {
@@ -413,7 +389,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'storage',
-    guide: 'storage',
     icon: 'folder',
     content: {
       en: {
@@ -428,7 +403,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'mail',
-    guide: 'mail',
     icon: 'mail',
     content: {
       en: {
@@ -443,7 +417,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'console',
-    guide: 'console',
     icon: 'terminal',
     content: {
       en: {
@@ -460,7 +433,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'scheduler',
-    guide: 'console/task-scheduling',
     icon: 'calendar',
     content: {
       en: {
@@ -475,7 +447,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'testing',
-    guide: 'testing',
     icon: 'flask',
     content: {
       en: {
@@ -490,7 +461,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'views',
-    guide: 'views',
     icon: 'puzzle',
     content: {
       en: {
@@ -506,7 +476,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'sessions',
-    guide: 'sessions',
     icon: 'refreshCw',
     content: {
       en: {
@@ -522,10 +491,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'security',
-    guide: {
-      page: 'cryptography/hashing',
-      anchors: { en: 'choose-hashing-or-encryption', es: 'elegir-hashing-o-cifrado' },
-    },
     icon: 'key',
     content: {
       en: {
@@ -540,7 +505,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'logging',
-    guide: 'logging/configuration',
     icon: 'fileCog',
     content: {
       en: {
@@ -556,7 +520,6 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'localization',
-    guide: 'localization',
     icon: 'languages',
     content: {
       en: {

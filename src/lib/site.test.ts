@@ -1,8 +1,7 @@
-import { afterEach, assert, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { documentationUrl, getPageMetadata, localeUrl, site } from './site';
-import { getFeatures } from '@/content/features';
+import { documentationUrl, getPageMetadata, inspectorUrl, localeUrl, site } from './site';
 import sitemap from '@/app/sitemap';
 import packageInfo from '../../package.json';
 
@@ -12,15 +11,9 @@ afterEach(() => {
 });
 
 describe('official site metadata', () => {
-  it('opens the Inspector guide at its browser-testing section in each language', () => {
-    const inspector = getFeatures().find((feature) => feature.slug === 'inspector');
-    assert.isDefined(inspector);
-    expect(documentationUrl('en', inspector.guide)).toBe(
-      'https://docs.orionis-framework.com/en/mcp/testing/#inspect-an-http-server-in-the-browser',
-    );
-    expect(documentationUrl('es', inspector.guide)).toBe(
-      'https://docs.orionis-framework.com/es/mcp/testing/#inspeccionar-un-servidor-http-desde-el-navegador',
-    );
+  it('opens the Inspector tool in the current language', () => {
+    expect(inspectorUrl('en')).toBe('https://inspector.orionis-framework.com/');
+    expect(inspectorUrl('es')).toBe('https://inspector.orionis-framework.com/es/');
   });
 
   it('links both languages directly to the current documentation pages', () => {

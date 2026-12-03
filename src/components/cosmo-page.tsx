@@ -88,9 +88,6 @@ export async function CosmoPage({ locale }: { locale: Locale }) {
                     </p>
                   ))}
                 <div className={styles.storyLinks}>
-                  <a href={documentationUrl(locale)}>
-                    {t('documentation')} <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
                   <a href={documentationUrl(locale, 'contribute/guide')}>
                     {t('community')} <ArrowUpRight size={16} aria-hidden="true" />
                   </a>

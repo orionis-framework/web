@@ -74,7 +74,6 @@
     "title": "Meet Cosmo",
     "subtitle": "The stellar lynx of Orionis.",
     "intro": "Cosmo has a soft spot for stars. Sometimes this little lynx chases them, sometimes one lands in a paw, and there’s always a pair perched on those ears.",
-    "documentation": "Read the docs",
     "community": "Contribute to Orionis",
     "gallery": "Cosmo in action",
     "waveCaption": "A wave from Cosmo",
@@ -116,13 +115,13 @@
       "switchToDark": "Switch to dark theme"
     },
     "hero": {
-      "cosmoGreeting": "New to Orionis?",
-      "cosmoGuide": "Start here.",
+      "cosmoGreeting": "Hi, I’m Cosmo!",
+      "cosmoStory": "Explore my gallery",
       "eyebrow": "The complete async-first Python framework",
       "taglineFirst": "Stop assembling.",
       "taglineSecond": "Start building.",
       "description": "Serve Python APIs, call external services and stream live updates. The same application handles your data, background jobs and MCP tools.",
-      "docsCta": "Read the docs",
+      "installCta": "Install Orionis",
       "githubCta": "GitHub",
       "starCta": "Star on GitHub",
       "starHint": "Open the repository on GitHub and click Star.",
@@ -173,6 +172,7 @@
       "title": "One framework. Every layer."
     },
     "examples": {
+      "guide": "Read the documentation",
       "eyebrow": "The developer experience",
       "titleFirst": "Expressive code.",
       "titleSecond": "Unmistakably Python.",
@@ -211,7 +211,6 @@
       }
     },
     "features": {
-      "guide": "Read the documentation",
       "eyebrow": "The framework, connected",
       "titleFirst": "A complete foundation.",
       "titleSecond": "An advantage at every layer.",
@@ -268,7 +267,6 @@
       "description": "Async-first Python. A Rust-powered engine. A complete, open foundation, made for building.",
       "learn": "Learn",
       "api": "API reference",
-      "installation": "Installation",
       "project": "Project",
       "releases": "Releases",
       "community": "Community",
@@ -280,7 +278,7 @@
       "unavailable": "View source",
       "granianLicense": "Granian license",
       "madeFor": "Async-first. Rust-powered. Open source.",
-      "copyright": "© 2023 - {year} {name}. MIT License."
+      "copyright": "© {years}{name}. MIT License."
     },
     "inspector": {
       "cta": "Open Inspector"
