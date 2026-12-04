@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Terminal } from 'lucide-react';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { CopyCodeButton } from './copy-code-button';
-import { Cosmo } from './cosmo';
+import { FooterCosmo } from './footer-cosmo';
 import { FooterCopyright } from './footer-copyright';
 import { ProjectStats } from './project-stats';
 import type { Locale } from '@/i18n/routing';
@@ -99,7 +99,7 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
               </p>
             </div>
             <div className={styles.installArea}>
-              <Cosmo variant="star" className={styles.star} decorative />
+              <FooterCosmo />
               <div className="install-command">
                 <Terminal size={19} aria-hidden="true" />
                 <code>{installCommand}</code>
