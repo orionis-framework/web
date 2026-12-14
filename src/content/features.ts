@@ -420,14 +420,14 @@ export const ecosystemFeatures: EcosystemFeature[] = [
     icon: 'terminal',
     content: {
       en: {
-        title: 'Reactor CLI',
+        title: 'Orionis CLI',
         summary:
-          'Generate components, run workers and restore missing files with bootstrap:config. The development server reloads projects in paths with spaces on Windows and Linux.',
+          'Generate components and run workers. Use uv run orionis bootstrap:config to restore missing configuration files. Live reload works in paths with spaces on Windows and Linux.',
       },
       es: {
-        title: 'Reactor CLI',
+        title: 'CLI de Orionis',
         summary:
-          'Genera componentes, ejecuta workers y recupera archivos con bootstrap:config. El servidor de desarrollo admite recarga en rutas con espacios en Windows y Linux.',
+          'Genera componentes y ejecuta workers. Usa uv run orionis bootstrap:config para restaurar los archivos de configuración que falten. La recarga automática admite rutas con espacios en Windows y Linux.',
       },
     },
   },

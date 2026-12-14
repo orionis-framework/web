@@ -41,7 +41,7 @@ function renderTabs(sampleTabs: CodeSampleTab[] = tabs) {
       copyLabel="Copy code"
       copiedLabel="Copied"
       copyCommandLabel="Copy command"
-      commandRunnerLabel="Creation command"
+      commandLabel="Creation command"
     />,
   );
 }
@@ -76,30 +76,13 @@ describe('code examples', () => {
     renderTabs();
     expect(screen.getByRole('tabpanel', { name: 'HTTP' })).toBeVisible();
     expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+    expect(screen.getByText('uv run orionis make:http-controller StatusController')).toBeVisible();
 
     fireEvent.click(screen.getByRole('tab', { name: 'ORM' }));
     expect(screen.getByRole('tab', { name: 'ORM' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: 'ORM' })).toBeVisible();
     expect(screen.getByText('user.py')).toBeVisible();
-    expect(screen.getByText('python -B reactor make:model User')).toBeVisible();
-  });
-
-  it('switches command runners and keeps the selected runner across examples', () => {
-    renderTabs();
-    expect(
-      screen.getByText('python -B reactor make:http-controller StatusController'),
-    ).toBeVisible();
-
-    fireEvent.click(screen.getByRole('button', { name: 'orionis' }));
-    expect(screen.getByRole('button', { name: 'orionis' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('orionis make:http-controller StatusController')).toBeVisible();
-
-    fireEvent.click(screen.getByRole('tab', { name: 'ORM' }));
-    expect(screen.getByText('orionis make:model User')).toBeVisible();
-
-    fireEvent.click(screen.getByRole('button', { name: 'python -B reactor' }));
-    expect(screen.getByText('python -B reactor make:model User')).toBeVisible();
-    expect(screen.getByRole('tab', { name: 'ORM' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('uv run orionis make:model User')).toBeVisible();
   });
 
   it('supports arrow-key navigation with wrapping and focus', () => {
@@ -163,23 +146,6 @@ describe('code examples', () => {
     expect(screen.getByRole('button', { name: 'Copied' })).toBeVisible();
   });
 
-  it.each(['python -B reactor', 'orionis'])(
-    'copies the selected generator command using %s',
-    async (runner) => {
-      const writeText = vi.fn().mockResolvedValue(undefined);
-      vi.stubGlobal(
-        'navigator',
-        Object.assign(Object.create(navigator), { clipboard: { writeText } }),
-      );
-      renderTabs();
-      fireEvent.click(screen.getByRole('button', { name: runner }));
-      fireEvent.click(screen.getByRole('tab', { name: 'ORM' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Copy command' }));
-
-      await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${runner} ${tabs[1].command}`));
-    },
-  );
-
   it('omits command controls when the example has no generator command', () => {
     renderTabs([{ ...tabs[0], command: undefined }]);
     expect(screen.getByRole('tabpanel', { name: 'HTTP' })).toBeVisible();
@@ -206,22 +172,23 @@ describe('component catalog', () => {
     });
   });
 
-  it.each(['python -B reactor', 'orionis'])(
-    'shows each generator command using %s without changing its arguments',
-    (runner) => {
-      renderCatalog();
-      fireEvent.click(screen.getByRole('button', { name: runner }));
+  it('shows and copies each full generator command with uv run orionis', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal(
+      'navigator',
+      Object.assign(Object.create(navigator), { clipboard: { writeText } }),
+    );
+    renderCatalog();
 
-      for (const sample of codeSamples) {
-        fireEvent.click(screen.getByRole('tab', { name: sample.label }));
-        expect(screen.getByText(`${runner} ${sample.command}`)).toBeVisible();
-        expect(screen.getByRole('button', { name: runner })).toHaveAttribute(
-          'aria-pressed',
-          'true',
-        );
-      }
-    },
-  );
+    for (const sample of codeSamples) {
+      fireEvent.click(screen.getByRole('tab', { name: sample.label }));
+      const command = `uv run orionis ${sample.command}`;
+      const group = within(screen.getByRole('group', { name: 'Creation command' }));
+      expect(group.getByText(command)).toBeVisible();
+      fireEvent.click(group.getByRole('button', { name: 'Copy command' }));
+      await waitFor(() => expect(writeText).toHaveBeenLastCalledWith(command));
+    }
+  });
 
   it('renders and selects the HTTP client, migration and facade examples', () => {
     renderCatalog();
@@ -241,7 +208,7 @@ describe('component catalog', () => {
       'getFacadeAccessor',
     );
     expect(
-      screen.getByText('python -B reactor make:facade my_service --accessor my-service'),
+      screen.getByText('uv run orionis make:facade my_service --accessor my-service'),
     ).toBeVisible();
   });
 

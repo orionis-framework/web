@@ -11,6 +11,7 @@ export const site = {
   author: 'Raul Mauricio U\u00f1ate & Orionis Team',
   url: 'https://orionis-framework.com',
   installCommand: 'uvx --from orionis-installer orionis new',
+  projectCli: 'uv run orionis',
   socialImage: '/images/seo/seo.png',
   sponsorshipEmail: 'raulmauriciounate@gmail.com',
   granian: {

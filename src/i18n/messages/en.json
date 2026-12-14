@@ -103,7 +103,7 @@
       "capabilities": "Capabilities",
       "menuFeatures": "HTTP, realtime, data and AI on one foundation.",
       "menuArchitecture": "A clear journey for every request.",
-      "menuExamples": "Components built from Reactor stubs.",
+      "menuExamples": "Generate Python components with uv run orionis.",
       "menuEcosystem": "The tools that complete your application.",
       "menuSponsors": "Support Orionis development through sponsorship.",
       "openMenu": "Open navigation",
@@ -179,13 +179,13 @@
       "eyebrow": "The developer experience",
       "titleFirst": "Expressive code.",
       "titleSecond": "Unmistakably Python.",
-      "description": "Clear classes, type annotations and well-defined responsibilities. Reactor generators give every component a consistent starting point.",
+      "description": "From your project directory, use uv run orionis to generate the starting files for these Python examples.",
       "tabsLabel": "Orionis component examples",
       "explorer": "Explorer",
       "lines": "Lines",
       "copyCode": "Copy code",
       "copyCommand": "Copy command",
-      "commandRunner": "Creation command",
+      "commandLabel": "Creation command",
       "inertiaPreview": {
         "status": "Coming soon",
         "announcement": "Soon you can use Vue, React or Svelte with Orionis.",
@@ -286,6 +286,8 @@
       "eyebrow": "Your next project starts here",
       "titleFirst": "Big ideas.",
       "titleSecond": "A framework to match.",
+      "createProject": "Create an application",
+      "listCommands": "From the application directory",
       "description": "Choose a blank project, the full application, or a stack for server-rendered pages, HTTP APIs, MCP servers, realtime connections or background workers."
     },
     "footer": {

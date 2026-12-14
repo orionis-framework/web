@@ -30,11 +30,10 @@ import {
 } from 'lucide-react';
 import { asset } from '@/lib/asset';
 import type { Locale } from '@/i18n/routing';
-import { documentationUrl, type DocumentationPage } from '@/lib/site';
+import { documentationUrl, site, type DocumentationPage } from '@/lib/site';
 import { DocumentationLink } from './documentation-link';
 import { CopyCodeButton } from './copy-code-button';
 
-const commandRunners = ['python -B reactor', 'orionis'] as const;
 const frameworkIcons = { Vue: SiVuedotjs, React: SiReact, Svelte: SiSvelte };
 
 const sampleIcons: Record<string, LucideIcon> = {
@@ -90,7 +89,7 @@ interface CodeSampleTabsProps {
   copyLabel: string;
   copiedLabel: string;
   copyCommandLabel?: string;
-  commandRunnerLabel?: string;
+  commandLabel?: string;
 }
 
 export function CodeSampleTabs({
@@ -103,14 +102,11 @@ export function CodeSampleTabs({
   copyLabel,
   copiedLabel,
   copyCommandLabel = copyLabel,
-  commandRunnerLabel = 'Creation command',
+  commandLabel = 'Creation command',
 }: CodeSampleTabsProps) {
   const editorId = useId();
   const [activeTabId, setActiveTabId] = useState(tabs[0]?.id ?? '');
   const [frameworkIndex, setFrameworkIndex] = useState(0);
-  const [commandRunner, setCommandRunner] = useState<(typeof commandRunners)[number]>(
-    commandRunners[0],
-  );
   const tabsRef = useRef<(HTMLButtonElement | null)[]>([]);
   const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0];
   if (!activeTab) return null;
@@ -123,7 +119,7 @@ export function CodeSampleTabs({
   const preview = 'files' in activeTab ? activeTab : undefined;
   const command =
     'command' in activeTab && activeTab.command
-      ? `${commandRunner} ${activeTab.command}`
+      ? `${site.projectCli} ${activeTab.command}`
       : undefined;
   const path = (activeFile.fileName ?? activeTab.label).split('/');
   const fileName = path.pop();
@@ -284,25 +280,15 @@ export function CodeSampleTabs({
             );
           })}
           {command && (
-            <div className="code-command-section">
-              <div className="code-command-toolbar">
-                <span>
-                  <Terminal size={15} aria-hidden="true" />
-                  {commandRunnerLabel}
-                </span>
-                <div className="command-runner-switch" role="group" aria-label={commandRunnerLabel}>
-                  {commandRunners.map((runner) => (
-                    <button
-                      key={runner}
-                      type="button"
-                      aria-pressed={commandRunner === runner}
-                      onClick={() => setCommandRunner(runner)}
-                    >
-                      {runner}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div
+              className="code-command-section"
+              role="group"
+              aria-labelledby={`${editorId}-command`}
+            >
+              <span id={`${editorId}-command`} className="code-command-label">
+                <Terminal size={15} aria-hidden="true" />
+                {commandLabel}
+              </span>
               <div className="code-command">
                 <span className="code-prompt" aria-hidden="true">
                   $

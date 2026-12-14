@@ -408,7 +408,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 copyLabel={translate('examples.copyCode')}
                 copiedLabel={translate('examples.copied')}
                 copyCommandLabel={translate('examples.copyCommand')}
-                commandRunnerLabel={translate('examples.commandRunner')}
+                commandLabel={translate('examples.commandLabel')}
               />
             </div>
           </section>

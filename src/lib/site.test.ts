@@ -37,6 +37,7 @@ describe('official site metadata', () => {
     expect(site.author).toBe('Raul Mauricio U\u00f1ate & Orionis Team');
     expect(packageInfo.author).toBe(site.author);
     expect(site.installCommand).toBe('uvx --from orionis-installer orionis new');
+    expect(site.projectCli).toBe('uv run orionis');
     expect(getPageMetadata('en').authors).toEqual([{ name: site.author }]);
   });
 

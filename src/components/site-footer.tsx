@@ -20,7 +20,6 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
   const translate = await getTranslations({ locale, namespace: 'Home' });
   const docsUrl = documentationUrl(locale);
   const cosmoUrl = asset(`/${locale}/cosmo/`);
-  const installCommand = site.installCommand;
   const footerGroups: {
     label: string;
     links: { label: string; href: string; internal?: boolean }[];
@@ -100,15 +99,23 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
             </div>
             <div className={styles.installArea}>
               <FooterCosmo />
-              <div className="install-command">
-                <Terminal size={19} aria-hidden="true" />
-                <code>{installCommand}</code>
-                <CopyCodeButton
-                  code={installCommand}
-                  label={translate('examples.copyCommand')}
-                  copiedLabel={translate('examples.copied')}
-                />
-              </div>
+              {[
+                { label: translate('start.createProject'), command: site.installCommand },
+                { label: translate('start.listCommands'), command: `${site.projectCli} list` },
+              ].map(({ label, command }) => (
+                <figure key={command} className={styles.commandStep}>
+                  <figcaption>{label}</figcaption>
+                  <div className="install-command">
+                    <Terminal size={19} aria-hidden="true" />
+                    <code>{command}</code>
+                    <CopyCodeButton
+                      code={command}
+                      label={`${translate('examples.copyCommand')} (${command})`}
+                      copiedLabel={translate('examples.copied')}
+                    />
+                  </div>
+                </figure>
+              ))}
             </div>
           </section>
         )}

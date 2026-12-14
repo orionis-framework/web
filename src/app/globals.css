@@ -1074,7 +1074,7 @@ button:disabled {
 .editor-workspace,
 .editor-explorer-heading,
 .editor-filename,
-.code-command-toolbar > span,
+.code-command-label,
 .editor-statusbar > span {
   display: flex;
   align-items: center;
@@ -1152,7 +1152,7 @@ button:disabled {
   font-weight: 600;
 }
 .editor-tab[aria-selected='true'] svg,
-.code-command-toolbar > span svg,
+.code-command-label svg,
 .code-prompt {
   color: var(--cyan);
 }
@@ -1296,44 +1296,19 @@ button:disabled {
   color: var(--dark-text);
   background: var(--dark-paper);
 }
-.code-command-toolbar,
 .code-command {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.code-command-toolbar {
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-.code-command-toolbar > span {
+.code-command-label {
   color: var(--dark-muted);
   font-size: 12px;
   font-weight: 600;
 }
-.command-runner-switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--dark-line);
-  border-radius: 6px;
-}
-.command-runner-switch button {
-  padding: 4px 8px;
-  border-radius: 3px;
-  color: var(--dark-muted);
-  font-family: var(--font-jetbrains-mono), monospace;
-  font-size: 11px;
-}
-.command-runner-switch button:hover,
 .code-command .copy-button:hover {
   color: #fff;
   background: var(--dark-line);
-}
-.command-runner-switch button[aria-pressed='true'] {
-  color: var(--cyan);
-  background: var(--dark-soft);
-  box-shadow: inset 0 0 0 1px var(--cyan);
 }
 .code-command {
   min-height: 40px;
