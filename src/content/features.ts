@@ -199,25 +199,25 @@ export const features: Feature[] = [
     accent: 'blue',
     content: {
       en: {
-        title: 'Move the work off the request.',
-        tagline: 'Queues / Reliable jobs',
+        title: 'Prevent duplicate invoice jobs.',
+        tagline: 'Queues / Unique jobs',
         summary:
-          'Dispatch serializable jobs, inject their dependencies and let durable workers handle retries. Every execution gets its own application scope.',
+          'Give a job a string or integer key. On a database or Redis queue, a duplicate submission returns the existing job ID while the key is held.',
         bullets: [
-          'Sync, database and Redis drivers',
-          'Delays, retry backoff, timeouts and leases',
-          'Primitive job payloads, without arbitrary unpickling',
+          'Hold the key until completion or release it on the first reservation',
+          'Set timeouts, reservation periods and retry delays per dispatch',
+          'Run immediately with the sync driver',
         ],
       },
       es: {
-        title: 'El trabajo sigue fuera de la petición.',
-        tagline: 'Queues / Jobs fiables',
+        title: 'Evita duplicar jobs de facturación.',
+        tagline: 'Colas / Jobs únicos',
         summary:
-          'Despacha jobs serializables, inyecta sus dependencias y deja los reintentos a workers durables. Cada ejecución tiene su propio scope de aplicación.',
+          'Asigna al job una clave de texto o un entero. En una cola de base de datos o Redis, un envío duplicado devuelve el ID del job existente mientras la clave siga reservada.',
         bullets: [
-          'Drivers sync, base de datos y Redis',
-          'Delays, backoff, timeouts y leases',
-          'Payloads primitivos, sin deserializar clases arbitrarias',
+          'Conserva la clave hasta el final o libérala en la primera reserva',
+          'Ajusta el tiempo de ejecución, la reserva y los reintentos en cada envío',
+          'Ejecuta de inmediato con el driver sync',
         ],
       },
     },
@@ -365,11 +365,13 @@ export const ecosystemFeatures: EcosystemFeature[] = [
     content: {
       en: {
         title: 'Auth & permissions',
-        summary: 'Sessions, personal tokens, roles, permissions and resource policies.',
+        summary:
+          'Use sessions, personal tokens or optional JWT access with rotating refresh tokens. Enforce roles and resource policies.',
       },
       es: {
         title: 'Auth y permisos',
-        summary: 'Sesiones, tokens personales, roles, permisos y políticas por recurso.',
+        summary:
+          'Usa sesiones, tokens personales o acceso JWT opcional con rotación de tokens de renovación. Aplica roles y políticas por recurso.',
       },
     },
   },

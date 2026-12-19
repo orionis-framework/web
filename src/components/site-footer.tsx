@@ -28,6 +28,7 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
       label: translate('footer.learn'),
       links: [
         { label: translate('nav.docs'), href: docsUrl },
+        { label: 'OpenAPI · Swagger UI', href: documentationUrl(locale, 'openapi') },
         { label: translate('footer.api'), href: site.apiReference },
         { label: translate('nav.inspector'), href: inspectorUrl(locale) },
       ],

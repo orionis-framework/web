@@ -63,6 +63,7 @@ export function SiteHeader({
     features: translate('nav.menuFeatures'),
     architecture: translate('nav.menuArchitecture'),
     examples: translate('nav.menuExamples'),
+    openapi: translate('nav.menuOpenapi'),
     ecosystem: translate('nav.menuEcosystem'),
     sponsors: translate('nav.menuSponsors'),
   };

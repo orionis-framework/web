@@ -5,6 +5,22 @@ export type SampleDefinition = Omit<PythonSampleTab, 'highlightedCode'> & {
   source: string;
 };
 
+export const openApiRoute = `from orionis.schemas import Schema
+from orionis.support.facades import Route
+
+class Order(Schema):
+    units: int
+
+class Quote(Schema):
+    total: int
+
+async def quote(order: Order) -> Quote:
+    return Quote(total=order.units * 25)
+
+Route.post("/quote", quote).document(
+    visibility="public", security=(),
+)`;
+
 export const codeSamples: SampleDefinition[] = [
   {
     id: 'http',
@@ -167,6 +183,7 @@ class UserStatsController(BaseController):
     code: `from typing import ClassVar
 from orionis.logging.contracts.logger import ILogger
 from orionis.queues import BaseJob
+from orionis.support.facades import Queue
 
 class ProcessInvoiceJob(BaseJob):
 
@@ -174,14 +191,22 @@ class ProcessInvoiceJob(BaseJob):
 
     record_id: int
     tries: ClassVar[int] = 3
-    timeout: ClassVar[float] = 30.0
-    backoff: ClassVar[tuple[float, ...]] = (1.0, 5.0)
 
     def __init__(self, record_id: int) -> None:
         self.record_id = record_id
 
     async def handle(self, logger: ILogger) -> None:
-        logger.info(f"Processing invoice {self.record_id}.")`,
+        logger.info(f"Processing invoice {self.record_id}.")
+
+
+async def submit_invoice(record_id: int) -> str:
+    return await Queue.dispatch(
+        ProcessInvoiceJob(record_id),
+        unique_id=f"invoice:{record_id}",
+        timeout=30,
+        retry_after=90,
+        backoff=(5, 240),
+    ).onConnection("database")`,
   },
   {
     id: 'mcp',

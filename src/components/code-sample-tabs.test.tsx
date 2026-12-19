@@ -190,6 +190,19 @@ describe('component catalog', () => {
     }
   });
 
+  it('shows the unique invoice key and independent timing options on the queue example', () => {
+    renderCatalog();
+    fireEvent.click(screen.getByRole('tab', { name: 'Queues' }));
+    const sample = screen.getByRole('tabpanel', { name: 'Queues' });
+    expect(sample).toHaveTextContent('unique_id=f"invoice:{record_id}"');
+    expect(sample).toHaveTextContent('timeout=30, retry_after=90, backoff=(5, 240)');
+    expect(sample).toHaveTextContent('.onConnection("database")');
+    expect(screen.getByRole('link', { name: /documentation · Queues/ })).toHaveAttribute(
+      'href',
+      'https://docs.orionis-framework.com/en/queues/jobs-and-dispatch/',
+    );
+  });
+
   it('renders and selects the HTTP client, migration and facade examples', () => {
     renderCatalog();
     expect(screen.getAllByRole('tab')).toHaveLength(codeSamples.length + 1);

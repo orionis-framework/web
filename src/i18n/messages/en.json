@@ -97,6 +97,7 @@
       "features": "Framework",
       "architecture": "Architecture",
       "examples": "Code",
+      "openapi": "OpenAPI",
       "ecosystem": "Ecosystem",
       "sponsors": "Sponsors",
       "docs": "Docs",
@@ -104,6 +105,7 @@
       "menuFeatures": "HTTP, realtime, data and AI on one foundation.",
       "menuArchitecture": "A clear journey for every request.",
       "menuExamples": "Generate Python components with uv run orionis.",
+      "menuOpenapi": "Explore routes and responses in Swagger UI.",
       "menuEcosystem": "The tools that complete your application.",
       "menuSponsors": "Support Orionis development through sponsorship.",
       "openMenu": "Open navigation",
@@ -225,7 +227,23 @@
         }
       }
     },
+    "openapi": {
+      "eyebrow": "OpenAPI 3.2.1 / 3.1.0",
+      "titleFirst": "Document your routes.",
+      "titleSecond": "Try them in Swagger UI.",
+      "description": "In <code>bootstrap/app.py</code>, add <code>docs=\"/docs\"</code> to <code>withRouting()</code>. Start your app and open <code>/docs</code>. Swagger UI reads <code>/openapi.json</code> directly from your app.",
+      "operation": "Example requests and responses",
+      "schema": "Orionis derives the request body and both responses from the typed route. The <code>units</code> field is a required integer.",
+      "success": "Quote calculated",
+      "validation": "Missing units",
+      "request": "Request",
+      "response": "Response",
+      "error": "Validation detail",
+      "visibility": "This example documents an anonymous operation. Public visibility controls what appears in the contract. Your middleware still enforces access.",
+      "guide": "Read the OpenAPI guide"
+    },
     "features": {
+      "queueGuide": "Configure unique jobs and retries",
       "eyebrow": "The framework, connected",
       "titleFirst": "A complete foundation.",
       "titleSecond": "An advantage at every layer.",

@@ -97,6 +97,7 @@
       "features": "Framework",
       "architecture": "Arquitectura",
       "examples": "Código",
+      "openapi": "OpenAPI",
       "ecosystem": "Ecosistema",
       "sponsors": "Sponsors",
       "docs": "Documentación",
@@ -104,6 +105,7 @@
       "menuFeatures": "HTTP, realtime, datos e IA en una sola base.",
       "menuArchitecture": "Un recorrido claro para cada solicitud.",
       "menuExamples": "Genera componentes Python con uv run orionis.",
+      "menuOpenapi": "Explora rutas y respuestas con Swagger UI.",
       "menuEcosystem": "Las herramientas que completan tu aplicación.",
       "menuSponsors": "Apoya el desarrollo de Orionis con tu patrocinio.",
       "openMenu": "Abrir navegación",
@@ -225,7 +227,23 @@
         }
       }
     },
+    "openapi": {
+      "eyebrow": "OpenAPI 3.2.1 / 3.1.0",
+      "titleFirst": "Documenta tus rutas.",
+      "titleSecond": "Pruébalas en Swagger UI.",
+      "description": "En <code>bootstrap/app.py</code>, añade <code>docs=\"/docs\"</code> a <code>withRouting()</code>. Inicia tu aplicación y abre <code>/docs</code>. Swagger UI lee el contrato de la aplicación en <code>/openapi.json</code>.",
+      "operation": "Ejemplos de solicitudes y respuestas",
+      "schema": "Orionis obtiene el cuerpo de la solicitud y ambas respuestas a partir de los tipos de la ruta. El campo <code>units</code> es un entero obligatorio.",
+      "success": "Cotización calculada",
+      "validation": "Falta el campo units",
+      "request": "Solicitud",
+      "response": "Respuesta",
+      "error": "Detalle de validación",
+      "visibility": "Este ejemplo documenta una operación anónima. La visibilidad pública controla qué aparece en el contrato. El middleware sigue regulando el acceso.",
+      "guide": "Leer la guía de OpenAPI"
+    },
     "features": {
+      "queueGuide": "Configurar jobs únicos y reintentos",
       "eyebrow": "El framework, conectado",
       "titleFirst": "Una base completa.",
       "titleSecond": "Ventajas en cada capa.",

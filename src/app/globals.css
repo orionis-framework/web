@@ -1610,7 +1610,7 @@ button:disabled {
   padding: 8px 13px;
   font-size: 13px;
 }
-.inspector-link {
+.capability-link {
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
@@ -1621,7 +1621,7 @@ button:disabled {
   font-size: 13px;
   font-weight: 600;
 }
-.inspector-link:hover {
+.capability-link:hover {
   text-decoration: underline;
 }
 .architecture-section {
@@ -2019,13 +2019,22 @@ button:disabled {
   }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .header-inner {
     gap: 12px;
     padding-inline: 20px;
   }
   .desktop-nav {
     gap: 12px;
+  }
+}
+
+@media (min-width: 980px) and (max-width: 1040px) {
+  .header-docs {
+    margin-left: 0;
+  }
+  .header-docs > svg {
+    display: none;
   }
 }
 

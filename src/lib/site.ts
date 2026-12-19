@@ -54,6 +54,7 @@ export type DocumentationPage =
   | 'mcp'
   | 'mcp/servers-and-routes'
   | 'mcp/testing'
+  | 'openapi'
   | 'orm'
   | 'orm/models-and-attributes'
   | 'queues'
@@ -82,7 +83,8 @@ export function documentationUrl(
 ): string {
   const page = typeof guide === 'string' ? guide : guide.page;
   const anchor = typeof guide === 'string' ? '' : `#${guide.anchors[locale]}`;
-  return `${site.docs}/${locale}/${page}/${anchor}`;
+  const path = page === 'openapi' ? page : `${page}/`;
+  return `${site.docs}/${locale}/${path}${anchor}`;
 }
 
 /** Open the Inspector in the same language as the official site. */
@@ -94,6 +96,7 @@ export const nav: { key: string; href: string }[] = [
   { key: 'features', href: '#features' },
   { key: 'architecture', href: '#architecture' },
   { key: 'examples', href: '#examples' },
+  { key: 'openapi', href: '#openapi' },
   { key: 'ecosystem', href: '#ecosystem' },
   { key: 'sponsors', href: '#sponsors' },
 ];
@@ -102,12 +105,12 @@ const metadataContent: Record<Locale, { title: string; description: string }> = 
   en: {
     title: 'Orionis Framework | Async-First Python, Powered by Rust',
     description:
-      'Build Python APIs with Granian, call external services with an async HTTP client, stream realtime events and share an ORM, queues, cache and MCP tools.',
+      'Build Python APIs with Granian and OpenAPI, try routes in Swagger UI and work with realtime events, an async ORM, unique jobs, cache and MCP tools.',
   },
   es: {
     title: 'Orionis Framework | Python Async-First con motor Rust',
     description:
-      'Crea APIs Python con Granian, conecta servicios con un cliente HTTP asíncrono y combina eventos en tiempo real, ORM, colas, caché y herramientas MCP.',
+      'Crea APIs en Python con Granian y OpenAPI, prueba rutas en Swagger UI y usa eventos en tiempo real, ORM asíncrono, jobs únicos, caché y herramientas MCP.',
   },
 };
 
@@ -153,6 +156,8 @@ export function getPageMetadata(
       'ASGI',
       'RSGI',
       'HTTP client',
+      'OpenAPI',
+      'Swagger UI',
       'WebSockets',
       'SSE',
       'ORM',

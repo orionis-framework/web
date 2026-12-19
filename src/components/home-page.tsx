@@ -39,12 +39,13 @@ import { CodeSampleTabs, type CodeSampleTab } from './code-sample-tabs';
 import { ArchitectureScene } from './architecture-scene';
 import { ProtocolSwitch } from './protocol-switch';
 import { RealtimeDiagram } from './realtime-diagram';
+import { OpenApiSection } from './openapi-section';
 import { SiteHeader } from './site-header';
 import { SiteFooter } from './site-footer';
 import { Cosmo } from './cosmo';
 import styles from './home-cosmo.module.css';
 import { ecosystemFeatures, featureContent, getFeatures, type IconName } from '@/content/features';
-import { codeSamples } from '@/content/code-samples';
+import { codeSamples, openApiRoute } from '@/content/code-samples';
 import { inertiaPreviewFiles } from '@/content/inertia-preview';
 import type { Locale } from '@/i18n/routing';
 import { asset } from '@/lib/asset';
@@ -193,6 +194,12 @@ function applyLightModernPythonScopes(highlightedCode: string) {
   return styleUnclassifiedPythonCalls(scopedCode);
 }
 
+function highlightPython(code: string) {
+  return highlightedCodeNodes(
+    applyLightModernPythonScopes(syntaxHighlighter.highlight(code, { language: 'python' }).value),
+  );
+}
+
 const featureIcons: Record<IconName, LucideIcon> = {
   server: Server,
   layers: Layers,
@@ -224,14 +231,17 @@ export default async function HomePage({ locale }: { locale: Locale }) {
     getMessages({ locale }),
   ]);
   const features = getFeatures();
+  const featureLinks: Partial<Record<string, { href: string; label: string }>> = {
+    queues: {
+      href: documentationUrl(locale, 'queues/jobs-and-dispatch'),
+      label: translate('features.queueGuide'),
+    },
+    inspector: { href: inspectorUrl(locale), label: translate('inspector.cta') },
+  };
   const codeTabs: CodeSampleTab[] = codeSamples.map((sample) => ({
     ...sample,
     label: translate(`examples.labels.${sample.id}`),
-    highlightedCode: highlightedCodeNodes(
-      applyLightModernPythonScopes(
-        syntaxHighlighter.highlight(sample.code, { language: 'python' }).value,
-      ),
-    ),
+    highlightedCode: highlightPython(sample.code),
   }));
   codeTabs.push({
     id: 'inertia',
@@ -363,11 +373,19 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 {translate('proof.title')}
               </span>
               <div className="stack-list">
-                {['HTTP', 'WebSocket', 'SSE', 'Realtime', 'ORM', 'Cache', 'Queues', 'MCP'].map(
-                  (name) => (
-                    <span key={name}>{name}</span>
-                  ),
-                )}
+                {[
+                  'HTTP',
+                  'OpenAPI',
+                  'WebSocket',
+                  'SSE',
+                  'Realtime',
+                  'ORM',
+                  'Cache',
+                  'Queues',
+                  'MCP',
+                ].map((name) => (
+                  <span key={name}>{name}</span>
+                ))}
               </div>
             </div>
           </div>
@@ -434,6 +452,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 {features.map((feature, index) => {
                   const Icon = featureIcons[feature.icon];
                   const content = featureContent(feature, locale);
+                  const link = featureLinks[feature.slug];
                   return (
                     <article
                       key={feature.slug}
@@ -474,9 +493,9 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                           </li>
                         ))}
                       </ul>
-                      {feature.slug === 'inspector' && (
-                        <a href={inspectorUrl(locale)} hrefLang={locale} className="inspector-link">
-                          {translate('inspector.cta')}
+                      {link && (
+                        <a href={link.href} hrefLang={locale} className="capability-link">
+                          {link.label}
                           <ArrowUpRight size={15} aria-hidden="true" />
                         </a>
                       )}
@@ -486,6 +505,8 @@ export default async function HomePage({ locale }: { locale: Locale }) {
               </div>
             </div>
           </section>
+
+          <OpenApiSection locale={locale} highlightedRoute={highlightPython(openApiRoute)} />
 
           <section
             id="architecture"
