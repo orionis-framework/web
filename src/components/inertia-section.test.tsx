@@ -70,7 +70,7 @@ it.each(['en', 'es'] as const)(
     expect(screen.getByRole('button', { name: labels.play })).toBeVisible();
     expect(screen.getByRole('link', { name: labels.guide })).toHaveAttribute(
       'href',
-      site.inertiaGuide(locale),
+      `https://docs.orionis-framework.com/${locale}/inertia/`,
     );
     for (const framework of frontends) {
       fireEvent.click(chooser.getByRole('button', { name: framework }));

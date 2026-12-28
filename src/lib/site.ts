@@ -21,10 +21,8 @@ export const site = {
   },
   repo: 'https://github.com/orionis-framework/framework',
   docs: 'https://docs.orionis-framework.com',
-  reactorGuide: (locale: Locale) =>
-    `https://github.com/orionis-framework/framework/blob/v1.21.0/orionis/console/docs/${locale}/built-in-commands.md#reactor`,
-  inertiaGuide: (locale: Locale) =>
-    `https://github.com/orionis-framework/framework/blob/v1.21.0/orionis/inertia/docs/${locale}/README.md`,
+  reactorGuide: (locale: Locale) => documentationUrl(locale, 'console/reactor'),
+  inertiaGuide: (locale: Locale) => documentationUrl(locale, 'inertia'),
   apiReference: 'https://api.orionis-framework.com/',
   inspector: 'https://inspector.orionis-framework.com',
   pypi: 'https://pypi.org/project/orionis/',
@@ -43,6 +41,7 @@ export type DocumentationPage =
   | 'cache/caching-values'
   | 'console'
   | 'console/commands-and-arguments'
+  | 'console/reactor'
   | 'console/task-scheduling'
   | 'cryptography/hashing'
   | 'database/migrations'
@@ -50,6 +49,7 @@ export type DocumentationPage =
   | 'http-client'
   | 'http/controllers'
   | 'http/middleware'
+  | 'inertia'
   | 'localization'
   | 'logging/configuration'
   | 'mail'

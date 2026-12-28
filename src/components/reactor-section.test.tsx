@@ -20,6 +20,10 @@ it.each([
     );
     render(<ReactorSection locale={locale} />);
     expect(screen.getByRole('region', { name: /Reactor/ })).toHaveAttribute('id', 'reactor');
+    expect(screen.getByRole('link', { name: /Reactor/ })).toHaveAttribute(
+      'href',
+      `https://docs.orionis-framework.com/${locale}/console/reactor/`,
+    );
     expect(screen.getByText('uv run orionis reactor')).toBeVisible();
     expect(screen.getByRole('group', { name: demo })).toBeVisible();
 
