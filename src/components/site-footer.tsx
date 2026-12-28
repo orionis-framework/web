@@ -102,7 +102,7 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
               <FooterCosmo />
               {[
                 { label: translate('start.createProject'), command: site.installCommand },
-                { label: translate('start.listCommands'), command: `${site.projectCli} list` },
+                { label: translate('start.reactor'), command: `${site.projectCli} reactor` },
               ].map(({ label, command }) => (
                 <figure key={command} className={styles.commandStep}>
                   <figcaption>{label}</figcaption>

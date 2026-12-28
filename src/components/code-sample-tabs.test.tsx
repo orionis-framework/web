@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CodeSampleTabs, type CodeSampleTab, type PythonSampleTab } from './code-sample-tabs';
 import { ProtocolSwitch } from './protocol-switch';
 import { codeSamples } from '@/content/code-samples';
-import { inertiaPreviewFiles } from '@/content/inertia-preview';
+import { inertiaFiles } from '@/content/inertia-samples';
 import { site } from '@/lib/site';
 import englishMessages from '@/i18n/messages/en.json';
 import spanishMessages from '@/i18n/messages/es.json';
@@ -51,14 +51,13 @@ function renderCatalog() {
     ...sample,
     highlightedCode: sample.code,
   }));
-  const preview = englishMessages.Home.examples.inertiaPreview;
+  const groupLabel = englishMessages.Home.examples.inertiaFiles;
   catalog.push({
     id: 'inertia',
     label: 'Inertia',
-    href: site.inertia,
-    status: preview.status,
-    frameworkLabel: preview.framework,
-    files: inertiaPreviewFiles(preview.announcement).map((file) => ({
+    href: site.inertiaGuide('en'),
+    frameworkLabel: groupLabel,
+    files: inertiaFiles.map((file) => ({
       ...file,
       highlightedCode: file.code,
     })),
@@ -225,7 +224,7 @@ describe('component catalog', () => {
     ).toBeVisible();
   });
 
-  it('previews and copies the upcoming Inertia page in each frontend framework', async () => {
+  it('shows and copies the Inertia route and all three page components', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal(
       'navigator',
@@ -236,18 +235,23 @@ describe('component catalog', () => {
     expect(tab).toHaveAccessibleName('Inertia');
     fireEvent.click(tab);
 
-    const preview = englishMessages.Home.examples.inertiaPreview;
-    const files = screen.getByRole('group', { name: preview.framework });
+    const groupLabel = englishMessages.Home.examples.inertiaFiles;
+    const files = screen.getByRole('group', { name: groupLabel });
     expect(screen.getByRole('button', { name: 'Copy code' }).parentElement).toContainElement(files);
-    for (const framework of ['Vue', 'React', 'Svelte']) {
-      expect(within(files).getByRole('button', { name: framework })).toBeVisible();
+    for (const framework of ['Python', 'Vue', 'React', 'Svelte']) {
+      expect(
+        within(files).getByRole('button', { name: new RegExp('^' + framework) }),
+      ).toBeVisible();
     }
-    expect(screen.getByText(preview.status)).toBeVisible();
-    expect(screen.getByRole('link', { name: /Inertia/ })).toHaveAttribute('href', site.inertia);
+    expect(screen.getByText('Inertia.js')).toBeVisible();
+    expect(screen.getByRole('link', { name: /Inertia/ })).toHaveAttribute(
+      'href',
+      site.inertiaGuide('en'),
+    );
     expect(screen.queryByRole('button', { name: 'Copy command' })).not.toBeInTheDocument();
 
-    for (const file of inertiaPreviewFiles(preview.announcement)) {
-      const choice = within(files).getByRole('button', { name: file.framework });
+    for (const file of inertiaFiles) {
+      const choice = within(files).getByRole('button', { name: new RegExp('^' + file.framework) });
       fireEvent.click(choice);
       expect(choice).toHaveAttribute('aria-pressed', 'true');
       expect(screen.getByText(file.fileName)).toBeVisible();

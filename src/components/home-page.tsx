@@ -39,6 +39,7 @@ import { CodeSampleTabs, type CodeSampleTab } from './code-sample-tabs';
 import { ArchitectureScene } from './architecture-scene';
 import { ProtocolSwitch } from './protocol-switch';
 import { RealtimeDiagram } from './realtime-diagram';
+import { ReactorSection } from './reactor-section';
 import { OpenApiSection } from './openapi-section';
 import { SiteHeader } from './site-header';
 import { SiteFooter } from './site-footer';
@@ -46,7 +47,7 @@ import { Cosmo } from './cosmo';
 import styles from './home-cosmo.module.css';
 import { ecosystemFeatures, featureContent, getFeatures, type IconName } from '@/content/features';
 import { codeSamples, openApiRoute } from '@/content/code-samples';
-import { inertiaPreviewFiles } from '@/content/inertia-preview';
+import { inertiaFiles } from '@/content/inertia-samples';
 import type { Locale } from '@/i18n/routing';
 import { asset } from '@/lib/asset';
 import { highlightedCodeNodes } from '@/lib/highlighted-code';
@@ -246,14 +247,16 @@ export default async function HomePage({ locale }: { locale: Locale }) {
   codeTabs.push({
     id: 'inertia',
     label: translate('examples.labels.inertia'),
-    href: site.inertia,
-    status: translate('examples.inertiaPreview.status'),
-    frameworkLabel: translate('examples.inertiaPreview.framework'),
-    files: inertiaPreviewFiles(translate('examples.inertiaPreview.announcement')).map((file) => ({
+    href: site.inertiaGuide(locale),
+    frameworkLabel: translate('examples.inertiaFiles'),
+    files: inertiaFiles.map((file) => ({
       ...file,
-      highlightedCode: highlightedCodeNodes(
-        syntaxHighlighter.highlight(file.code, { language: file.language }).value,
-      ),
+      highlightedCode:
+        file.language === 'python'
+          ? highlightPython(file.code)
+          : highlightedCodeNodes(
+              syntaxHighlighter.highlight(file.code, { language: file.language }).value,
+            ),
     })),
   });
   const examplePoints = [
@@ -302,7 +305,11 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                   <br />
                   <span>{translate('hero.taglineSecond')}</span>
                 </p>
-                <p className="hero-description">{translate('hero.description')}</p>
+                <p className="hero-description">
+                  {translate.rich('hero.description', {
+                    frontend: (names) => <a href="#inertia">{names}</a>,
+                  })}
+                </p>
                 <div className="hero-actions">
                   <a
                     href={documentationUrl(locale, 'getting-started/installation')}
@@ -376,6 +383,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 {[
                   'HTTP',
                   'OpenAPI',
+                  'Inertia.js',
                   'WebSocket',
                   'SSE',
                   'Realtime',
@@ -390,12 +398,18 @@ export default async function HomePage({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          <section
-            id="examples"
-            className="examples-section section-space"
-            aria-labelledby="examples-title"
-          >
-            <div className="page-container examples-layout">
+          <CodeSampleTabs
+            tabs={codeTabs}
+            locale={locale}
+            guideLabel={translate('examples.guide')}
+            tabsLabel={translate('examples.tabsLabel')}
+            explorerLabel={translate('examples.explorer')}
+            linesLabel={translate('examples.lines')}
+            copyLabel={translate('examples.copyCode')}
+            copiedLabel={translate('examples.copied')}
+            copyCommandLabel={translate('examples.copyCommand')}
+            commandLabel={translate('examples.commandLabel')}
+            intro={
               <div className="examples-copy">
                 <p className="eyebrow">{translate('examples.eyebrow')}</p>
                 <h2 id="examples-title">
@@ -416,20 +430,9 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                   ))}
                 </ul>
               </div>
-              <CodeSampleTabs
-                tabs={codeTabs}
-                locale={locale}
-                guideLabel={translate('examples.guide')}
-                tabsLabel={translate('examples.tabsLabel')}
-                explorerLabel={translate('examples.explorer')}
-                linesLabel={translate('examples.lines')}
-                copyLabel={translate('examples.copyCode')}
-                copiedLabel={translate('examples.copied')}
-                copyCommandLabel={translate('examples.copyCommand')}
-                commandLabel={translate('examples.commandLabel')}
-              />
-            </div>
-          </section>
+            }
+          />
+          <ReactorSection locale={locale} />
 
           <section
             id="features"
@@ -576,13 +579,20 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                   const Icon = featureIcons[feature.icon];
                   const content = feature.content[locale];
                   return (
-                    <article key={feature.slug} className="ecosystem-item">
+                    <a
+                      key={feature.slug}
+                      className="ecosystem-item"
+                      href={documentationUrl(locale, feature.guide)}
+                      hrefLang={locale}
+                    >
                       <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
                       <div>
-                        <h3>{content.title}</h3>
+                        <h3>
+                          {content.title} <ArrowUpRight size={15} aria-hidden="true" />
+                        </h3>
                         <p>{content.summary}</p>
                       </div>
-                    </article>
+                    </a>
                   );
                 })}
               </div>

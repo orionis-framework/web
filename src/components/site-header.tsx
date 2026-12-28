@@ -51,7 +51,7 @@ export function SiteHeader({
   }, [frameworkOpen, menuOpen]);
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 980px)');
+    const desktop = window.matchMedia('(min-width: 1160px)');
     const closeMobileMenu = () => {
       if (desktop.matches) setMenuOpen(false);
     };
@@ -62,6 +62,8 @@ export function SiteHeader({
   const menuDescriptions: Record<string, string> = {
     features: translate('nav.menuFeatures'),
     architecture: translate('nav.menuArchitecture'),
+    inertia: translate('nav.menuInertia'),
+    reactor: translate('nav.menuReactor'),
     examples: translate('nav.menuExamples'),
     openapi: translate('nav.menuOpenapi'),
     ecosystem: translate('nav.menuEcosystem'),
@@ -71,11 +73,10 @@ export function SiteHeader({
   return (
     <header ref={headerRef} className="site-header">
       <div className="header-inner">
-        <a href={asset(`/${locale}/`)} className="brand" aria-label={site.fullName}>
+        <a href={asset(`/${locale}/`)} className="brand">
           <Image src={asset('/favicon.svg')} alt="" width={43} height={43} priority />
           <span className="brand-copy">
-            <strong>ORIONIS</strong>
-            <span>FRAMEWORK</span>
+            <strong>ORIONIS</strong> <span>FRAMEWORK</span>
           </span>
         </a>
 
@@ -91,11 +92,13 @@ export function SiteHeader({
             {translate('nav.features')}
             <ChevronDown size={14} aria-hidden="true" />
           </button>
-          {nav.slice(1).map((item) => (
-            <a key={item.key} href={sectionBase + item.href}>
-              {translate(`nav.${item.key}`)}
-            </a>
-          ))}
+          {nav
+            .filter(({ key }) => !['features', 'sponsors'].includes(key))
+            .map((item) => (
+              <a key={item.key} href={sectionBase + item.href}>
+                {translate(`nav.${item.key}`)}
+              </a>
+            ))}
           <a href={inspectorUrl(locale)} className="nav-inspector" hrefLang={locale}>
             {translate('nav.inspector')}
             <ArrowUpRight size={13} aria-hidden="true" />

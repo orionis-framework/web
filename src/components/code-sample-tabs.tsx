@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Image from 'next/image';
-import { SiReact, SiSvelte, SiVuedotjs } from '@icons-pack/react-simple-icons';
+import { SiPython, SiReact, SiSvelte, SiVuedotjs } from '@icons-pack/react-simple-icons';
 import {
   ArrowLeftRight,
   Boxes,
@@ -34,7 +34,9 @@ import { documentationUrl, site, type DocumentationPage } from '@/lib/site';
 import { DocumentationLink } from './documentation-link';
 import { CopyCodeButton } from './copy-code-button';
 
-const frameworkIcons = { Vue: SiVuedotjs, React: SiReact, Svelte: SiSvelte };
+import { InertiaSection } from './inertia-section';
+
+const frameworkIcons = { Python: SiPython, Vue: SiVuedotjs, React: SiReact, Svelte: SiSvelte };
 
 const sampleIcons: Record<string, LucideIcon> = {
   http: Globe,
@@ -68,18 +70,18 @@ export interface PythonSampleTab extends EditorFile {
   command?: string;
 }
 
-interface FrontendPreviewTab {
+interface InertiaTab {
   id: string;
   label: string;
   href: string;
-  status: string;
   frameworkLabel: string;
   files: (EditorFile & { framework: keyof typeof frameworkIcons; fileName: string })[];
 }
 
-export type CodeSampleTab = PythonSampleTab | FrontendPreviewTab;
+export type CodeSampleTab = PythonSampleTab | InertiaTab;
 
 interface CodeSampleTabsProps {
+  intro?: ReactNode;
   tabs: CodeSampleTab[];
   locale: Locale;
   guideLabel: string;
@@ -93,6 +95,7 @@ interface CodeSampleTabsProps {
 }
 
 export function CodeSampleTabs({
+  intro,
   tabs,
   locale,
   guideLabel,
@@ -116,7 +119,7 @@ export function CodeSampleTabs({
   }
 
   const activeFile = fileFor(activeTab);
-  const preview = 'files' in activeTab ? activeTab : undefined;
+  const inertiaTab = 'files' in activeTab ? activeTab : undefined;
   const command =
     'command' in activeTab && activeTab.command
       ? `${site.projectCli} ${activeTab.command}`
@@ -150,8 +153,8 @@ export function CodeSampleTabs({
     }
   }
 
-  return (
-    <div className="code-editor">
+  const editor = (
+    <div id="code-editor" className="code-editor" tabIndex={-1}>
       <div className="editor-titlebar">
         <div className="editor-workspace">
           <SquareCode size={20} aria-hidden="true" />
@@ -159,11 +162,11 @@ export function CodeSampleTabs({
           {directory && (
             <>
               <ChevronRight size={14} aria-hidden="true" />
-              <span>{preview ? activeFile.fileName : directory}</span>
+              <span>{inertiaTab ? activeFile.fileName : directory}</span>
             </>
           )}
         </div>
-        <span className="editor-language">{preview ? preview.status : 'Python 3.14+'}</span>
+        <span className="editor-language">{inertiaTab ? 'Inertia.js' : 'Python 3.14+'}</span>
       </div>
 
       <div className="editor-layout">
@@ -223,24 +226,26 @@ export function CodeSampleTabs({
 
         <div className="editor-main">
           <div className="editor-filebar">
-            {preview ? (
-              <div className="editor-file-options" role="group" aria-label={preview.frameworkLabel}>
-                {preview.files.map((file, index) => {
+            {inertiaTab ? (
+              <div
+                className="editor-file-options"
+                role="group"
+                aria-label={inertiaTab.frameworkLabel}
+              >
+                {inertiaTab.files.map((file, index) => {
                   const Icon = frameworkIcons[file.framework];
                   return (
                     <button
                       key={file.fileName}
                       type="button"
                       title={file.fileName}
-                      aria-label={file.framework}
                       aria-pressed={index === frameworkIndex}
                       aria-controls={`${editorId}-${activeTab.id}-panel`}
                       onClick={() => setFrameworkIndex(index)}
                     >
                       <Icon size={17} color="default" aria-hidden="true" />
                       <span>
-                        {file.framework}
-                        <small>{file.fileName.split('/').pop()}</small>
+                        {file.framework} <small>{file.fileName.split('/').pop()}</small>
                       </span>
                     </button>
                   );
@@ -312,11 +317,38 @@ export function CodeSampleTabs({
         </span>
         <DocumentationLink
           href={'guide' in activeTab ? documentationUrl(locale, activeTab.guide) : activeTab.href}
-          hrefLang={preview ? undefined : locale}
-          label={preview ? 'Inertia.js' : guideLabel}
+          hrefLang={locale}
+          label={guideLabel}
           topic={activeTab.label}
         />
       </div>
     </div>
+  );
+
+  if (!intro) return editor;
+
+  return (
+    <>
+      <InertiaSection
+        locale={locale}
+        onExample={(framework) => {
+          const inertia = tabs.find((tab) => 'files' in tab);
+          if (!inertia) return;
+          const index = inertia.files.findIndex((file) => file.framework === framework);
+          setFrameworkIndex(Math.max(0, index));
+          setActiveTabId(inertia.id);
+        }}
+      />
+      <section
+        id="examples"
+        className="examples-section section-space"
+        aria-labelledby="examples-title"
+      >
+        <div className="page-container examples-layout">
+          {intro}
+          {editor}
+        </div>
+      </section>
+    </>
   );
 }

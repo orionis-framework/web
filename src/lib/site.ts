@@ -21,7 +21,10 @@ export const site = {
   },
   repo: 'https://github.com/orionis-framework/framework',
   docs: 'https://docs.orionis-framework.com',
-  inertia: 'https://inertiajs.com/',
+  reactorGuide: (locale: Locale) =>
+    `https://github.com/orionis-framework/framework/blob/v1.21.0/orionis/console/docs/${locale}/built-in-commands.md#reactor`,
+  inertiaGuide: (locale: Locale) =>
+    `https://github.com/orionis-framework/framework/blob/v1.21.0/orionis/inertia/docs/${locale}/README.md`,
   apiReference: 'https://api.orionis-framework.com/',
   inspector: 'https://inspector.orionis-framework.com',
   pypi: 'https://pypi.org/project/orionis/',
@@ -95,7 +98,9 @@ export function inspectorUrl(locale: Locale): string {
 export const nav: { key: string; href: string }[] = [
   { key: 'features', href: '#features' },
   { key: 'architecture', href: '#architecture' },
+  { key: 'inertia', href: '#inertia' },
   { key: 'examples', href: '#examples' },
+  { key: 'reactor', href: '#reactor' },
   { key: 'openapi', href: '#openapi' },
   { key: 'ecosystem', href: '#ecosystem' },
   { key: 'sponsors', href: '#sponsors' },
@@ -105,12 +110,12 @@ const metadataContent: Record<Locale, { title: string; description: string }> = 
   en: {
     title: 'Orionis Framework | Async-First Python, Powered by Rust',
     description:
-      'Build Python APIs with Granian and OpenAPI, try routes in Swagger UI and work with realtime events, an async ORM, unique jobs, cache and MCP tools.',
+      'Build Python apps with Vue, React or Svelte through Inertia.js. Explore Orionis APIs, OpenAPI, realtime events, the async ORM, MCP tools and the Reactor CLI.',
   },
   es: {
     title: 'Orionis Framework | Python Async-First con motor Rust',
     description:
-      'Crea APIs en Python con Granian y OpenAPI, prueba rutas en Swagger UI y usa eventos en tiempo real, ORM asíncrono, jobs únicos, caché y herramientas MCP.',
+      'Crea aplicaciones Python con Vue, React o Svelte e Inertia.js. Explora las API de Orionis, OpenAPI, eventos en tiempo real, ORM asíncrono, MCP y la CLI Reactor.',
   },
 };
 

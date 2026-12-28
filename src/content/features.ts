@@ -1,3 +1,4 @@
+import type { DocumentationPage } from '@/lib/site';
 import type { Locale } from '@/i18n/routing';
 
 export type IconName =
@@ -353,6 +354,7 @@ export function featureContent(feature: Feature, locale: Locale): FeatureContent
 }
 
 export interface EcosystemFeature {
+  guide: DocumentationPage;
   slug: string;
   icon: IconName;
   content: Record<Locale, { title: string; summary: string }>;
@@ -361,6 +363,7 @@ export interface EcosystemFeature {
 export const ecosystemFeatures: EcosystemFeature[] = [
   {
     slug: 'auth',
+    guide: 'authentication',
     icon: 'shieldCheck',
     content: {
       en: {
@@ -377,6 +380,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'schemas',
+    guide: 'validation',
     icon: 'badgeCheck',
     content: {
       en: {
@@ -391,6 +395,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'storage',
+    guide: 'storage',
     icon: 'folder',
     content: {
       en: {
@@ -405,6 +410,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'mail',
+    guide: 'mail',
     icon: 'mail',
     content: {
       en: {
@@ -419,6 +425,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'console',
+    guide: 'console',
     icon: 'terminal',
     content: {
       en: {
@@ -435,6 +442,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'scheduler',
+    guide: 'console/task-scheduling',
     icon: 'calendar',
     content: {
       en: {
@@ -449,6 +457,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'testing',
+    guide: 'testing',
     icon: 'flask',
     content: {
       en: {
@@ -463,6 +472,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'views',
+    guide: 'views',
     icon: 'puzzle',
     content: {
       en: {
@@ -478,6 +488,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'sessions',
+    guide: 'sessions',
     icon: 'refreshCw',
     content: {
       en: {
@@ -493,6 +504,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'security',
+    guide: 'cryptography/hashing',
     icon: 'key',
     content: {
       en: {
@@ -507,6 +519,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'logging',
+    guide: 'logging/configuration',
     icon: 'fileCog',
     content: {
       en: {
@@ -522,6 +535,7 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'localization',
+    guide: 'localization',
     icon: 'languages',
     content: {
       en: {

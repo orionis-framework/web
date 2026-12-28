@@ -111,8 +111,12 @@
       "openMenu": "Abrir navegación",
       "closeMenu": "Cerrar navegación",
       "skip": "Saltar al contenido",
-      "switchLocale": "View in English",
-      "inspector": "MCP Inspector"
+      "switchLocale": "EN · View in English",
+      "inspector": "MCP Inspector",
+      "inertia": "Inertia",
+      "reactor": "Reactor",
+      "menuInertia": "Conecta Vue, React o Svelte con Python.",
+      "menuReactor": "Explora y ejecuta comandos en la terminal."
     },
     "theme": {
       "switchToLight": "Cambiar al tema claro",
@@ -124,10 +128,10 @@
       "eyebrow": "El framework Python async-first completo",
       "taglineFirst": "Deja de ensamblar.",
       "taglineSecond": "Empieza a crear.",
-      "description": "Crea APIs en Python, llama a servicios externos y envía actualizaciones en tiempo real. La misma aplicación gestiona tus datos, trabajos en segundo plano y herramientas MCP.",
+      "description": "Crea tu aplicación en Python con <frontend>Vue, React o Svelte</frontend>. Desde el mismo proyecto, publica APIs, transmite eventos en tiempo real y ejecuta tareas en segundo plano.",
       "installCta": "Instalar Orionis",
       "githubCta": "GitHub",
-      "starCta": "Dar Estrella",
+      "starCta": "Ver en GitHub",
       "starHint": "Abre el repositorio en GitHub y pulsa Star.",
       "engine": "Motor Rust. Diseño async-first."
     },
@@ -181,18 +185,13 @@
       "eyebrow": "La experiencia de desarrollo",
       "titleFirst": "Código expresivo.",
       "titleSecond": "Python de verdad.",
-      "description": "Desde la carpeta de tu proyecto, usa uv run orionis para generar los archivos de partida de estos ejemplos en Python.",
+      "description": "Explora los componentes de Orionis y copia los comandos para generarlos. En Inertia puedes comparar una misma ruta de Python con sus tres componentes de página.",
       "tabsLabel": "Ejemplos de componentes de Orionis",
       "explorer": "Explorador",
       "lines": "Líneas",
       "copyCode": "Copiar código",
       "copyCommand": "Copiar comando",
       "commandLabel": "Comando de creación",
-      "inertiaPreview": {
-        "status": "Próximamente",
-        "announcement": "Pronto podrás usar Vue, React o Svelte con Orionis.",
-        "framework": "Framework de la vista"
-      },
       "copied": "Copiado",
       "labels": {
         "http": "HTTP",
@@ -225,7 +224,8 @@
           "title": "Tu lógica, con sus dependencias",
           "description": "El contenedor resuelve los servicios de cada ejecución."
         }
-      }
+      },
+      "inertiaFiles": "Ruta de Python y componentes de Inertia"
     },
     "openapi": {
       "eyebrow": "OpenAPI 3.2.1 / 3.1.0",
@@ -305,8 +305,8 @@
       "titleFirst": "Grandes ideas.",
       "titleSecond": "Un framework a su altura.",
       "createProject": "Crear una aplicación",
-      "listCommands": "Desde la carpeta de la aplicación",
-      "description": "Elige un proyecto en blanco, la aplicación completa o un stack para páginas renderizadas en el servidor, APIs HTTP, servidores MCP, conexiones en tiempo real o workers en segundo plano."
+      "description": "Elige un proyecto en blanco, la aplicación completa o un stack para páginas renderizadas en el servidor, APIs HTTP, servidores MCP, conexiones en tiempo real o workers en segundo plano.",
+      "reactor": "Abrir Reactor desde la raíz del proyecto"
     },
     "footer": {
       "cosmo": "Conoce a Cosmo",
@@ -328,6 +328,18 @@
     },
     "inspector": {
       "cta": "Abrir Inspector"
+    },
+    "inertia": {
+      "eyebrow": "Inertia.js",
+      "available": "Ya disponible",
+      "title": "Un backend en Python.",
+      "accent": "Vue, React o Svelte.",
+      "description": "Devuelve el nombre del componente y sus datos desde una ruta de Python. Inertia actualiza la vista sin recargar la página. Valida formularios en Orionis y activa el renderizado en el servidor (SSR) cuando lo necesites.",
+      "chooser": "Elige un framework de interfaz",
+      "example": "Ver ejemplo en {framework}",
+      "guide": "Guía de Inertia",
+      "play": "Reproducir animación",
+      "pause": "Pausar animación"
     }
   }
 }
