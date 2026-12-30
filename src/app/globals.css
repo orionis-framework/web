@@ -1561,7 +1561,8 @@ button:disabled {
 @media (min-width: 601px) {
   .capability-featured {
     display: grid;
-    grid-row: span 5;
+    /* Align the heading, title, summary, diagram, list and guide link across both cards. */
+    grid-row: span 6;
     grid-template-rows: subgrid;
     row-gap: 0;
   }
@@ -1634,6 +1635,7 @@ button:disabled {
 .capability-link {
   display: inline-flex;
   align-self: flex-start;
+  justify-self: start;
   align-items: center;
   gap: 5px;
   margin-top: 18px;
