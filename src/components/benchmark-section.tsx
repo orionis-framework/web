@@ -5,10 +5,11 @@ import snapshot from '@/content/benchmark-summary.json';
 import environment from '@/content/benchmark-environment.json';
 import type { Locale } from '@/i18n/routing';
 
-const source =
-  'https://raw.githubusercontent.com/orionis-framework/framework/refs/heads/benchmark-results/http-compare/';
-const evidence =
-  'https://github.com/orionis-framework/framework/tree/benchmark-results/http-compare';
+const repository = 'orionis-framework/framework';
+const reports = '1.x/benchmarks/results';
+const source = `https://raw.githubusercontent.com/${repository}/refs/heads/${reports}/`;
+const evidence = `https://github.com/${repository}/tree/${reports}`;
+const summaryLink = `https://github.com/${repository}/blob/${reports}/summary.md`;
 const savedRun = { summary: snapshot, environment, confirmed: false };
 const loadingRows = Array.from({ length: 5 }, (_, index) => ({
   framework: `placeholder-${index}`,
@@ -179,7 +180,7 @@ export function BenchmarkSection({ locale }: { locale: Locale }) {
         </div>
         <noscript>
           <p className="benchmark-source">
-            <a href="https://github.com/orionis-framework/framework/blob/benchmark-results/http-compare/summary.md">
+            <a href={summaryLink}>
               {es ? 'Consultar los resultados del benchmark' : 'Read the benchmark results'}
             </a>
           </p>

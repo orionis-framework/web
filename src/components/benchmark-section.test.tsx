@@ -25,6 +25,50 @@ function metric() {
 }
 
 describe('HTTP benchmark', () => {
+  it.each(['en', 'es'] as const)('reads and links the 1.x reports in %s', async (locale) => {
+    const repository = 'https://github.com/orionis-framework/framework';
+    const source =
+      'https://raw.githubusercontent.com/orionis-framework/framework/refs/heads/1.x/benchmarks/results/';
+    const server = new DOMParser().parseFromString(
+      renderToString(<BenchmarkSection locale={locale} />),
+      'text/html',
+    );
+    expect(server.querySelector('noscript a')?.getAttribute('href')).toBe(
+      `${repository}/blob/1.x/benchmarks/results/summary.md`,
+    );
+
+    const fetchMock = vi.fn(lookup());
+    vi.stubGlobal('fetch', fetchMock);
+    render(<BenchmarkSection locale={locale} />);
+    const ready = locale === 'es' ? 'Explora la ejecución' : 'Explore the run';
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(ready));
+
+    const urls = fetchMock.mock.calls.map(([url]) => url);
+    expect(urls).toHaveLength(2);
+    const revision = new URL(urls[0]).searchParams.get('refresh');
+    expect(revision).toMatch(/^\d+$/);
+    expect(urls).toEqual(
+      expect.arrayContaining([
+        `${source}summary.json?refresh=${revision}`,
+        `${source}environment.json?refresh=${revision}`,
+      ]),
+    );
+
+    const details =
+      locale === 'es' ? 'Fecha, entorno y metodología' : 'Date, environment and methodology';
+    fireEvent.click(screen.getByText(details));
+    const evidence = locale === 'es' ? 'Ver todas las pruebas' : 'Explore the evidence';
+    const metadata = locale === 'es' ? 'Entorno completo' : 'Full environment';
+    expect(screen.getByRole('link', { name: `${evidence} ↗` })).toHaveAttribute(
+      'href',
+      `${repository}/tree/1.x/benchmarks/results`,
+    );
+    expect(screen.getByRole('link', { name: `${metadata} ↗` })).toHaveAttribute(
+      'href',
+      `${source}environment.json`,
+    );
+  });
+
   it('renders the same loading panel on the server and client until the run and environment arrive', async () => {
     const server = new DOMParser().parseFromString(
       renderToString(<BenchmarkSection locale="en" />),
