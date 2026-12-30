@@ -24,7 +24,7 @@ function ErrorContent({ locale }: { locale: Locale }) {
   const t = useTranslations('NotFound');
   const nav = useTranslations('Home.nav');
   return (
-    <div lang={locale} className="site-shell">
+    <div lang={locale} className={`site-shell ${styles.errorShell}`}>
       <a className="skip-link" href="#main-content">
         {nav('skip')}
       </a>

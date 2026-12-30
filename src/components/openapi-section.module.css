@@ -26,21 +26,8 @@
   box-shadow: none;
 }
 
-.source pre:global(.code-body) {
-  width: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.source :global(.code-line) {
-  padding-left: 40px;
-}
-
-.source :global(.code-line)::before {
-  margin-left: -40px;
-}
-
 .operation {
+  align-content: center;
   padding: clamp(18px, 3vw, 36px);
   color: var(--dark-text);
   background: radial-gradient(ellipse at top right, #163554, transparent 70%);
@@ -109,6 +96,7 @@
 }
 
 .operation summary svg {
+  flex-shrink: 0;
   margin-inline-start: auto;
 }
 
@@ -170,5 +158,16 @@
 @media (max-width: 820px) {
   .example {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .operation figcaption,
+  .operation summary {
+    gap: 8px;
+  }
+
+  .operation dl {
+    padding-inline: 10px;
   }
 }

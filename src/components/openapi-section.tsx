@@ -61,11 +61,9 @@ export function OpenApiSection({ locale, highlightedRoute }: OpenApiSectionProps
                 copiedLabel={translate('examples.copied')}
               />
             </div>
-            <div className={styles.source}>
-              <pre className="code-body">
-                <code className="hljs">{highlightedRoute}</code>
-              </pre>
-            </div>
+            <pre className="code-body">
+              <code className="hljs">{highlightedRoute}</code>
+            </pre>
           </div>
           <figure className={styles.operation}>
             <figcaption>

@@ -52,11 +52,12 @@ export function SiteHeader({
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1160px)');
-    const closeMobileMenu = () => {
-      if (desktop.matches) setMenuOpen(false);
+    const closeMenus = () => {
+      setMenuOpen(false);
+      setFrameworkOpen(false);
     };
-    desktop.addEventListener('change', closeMobileMenu);
-    return () => desktop.removeEventListener('change', closeMobileMenu);
+    desktop.addEventListener('change', closeMenus);
+    return () => desktop.removeEventListener('change', closeMenus);
   }, []);
 
   const menuDescriptions: Record<string, string> = {

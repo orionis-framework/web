@@ -153,7 +153,7 @@ export function ProjectStarter({ locale }: { locale: Locale }) {
                   />
                   <Icon size={20} aria-hidden="true" />
                   <span>{t(`templates.${id}.title`)}</span>
-                  {selected === id && <Check size={16} aria-hidden="true" />}
+                  <Check size={16} aria-hidden="true" />
                 </label>
               );
             })}

@@ -151,6 +151,7 @@
   place-items: center;
   overflow: hidden;
   isolation: isolate;
+  width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 15px;
   background: var(--canvas);
@@ -170,6 +171,9 @@
   background: radial-gradient(ellipse at 45% 40%, #fff5ef, #f2d7d9);
 }
 .cardImage {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   display: block;
   width: 80%;
   height: 80%;
@@ -212,8 +216,6 @@
   min-height: 170px;
 }
 .tile[data-panorama] .cardImage {
-  position: absolute;
-  inset: 0;
   object-position: 73% 50%;
 }
 .caption,
@@ -268,7 +270,9 @@
   border-radius: 16px;
   padding: 0;
   width: min(850px, 94vw);
+  max-width: 94vw;
   max-height: 92dvh;
+  overscroll-behavior: contain;
   color: var(--text);
   background: var(--paper);
 }
@@ -305,7 +309,7 @@
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: 64dvh;
+  max-height: min(64dvh, max(120px, 92dvh - 156px));
   border-radius: inherit;
 }
 .viewerFooter {
@@ -413,6 +417,14 @@
   top: -112px;
 }
 
+@media (min-width: 681px) {
+  .trait {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
 @media (max-width: 940px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -422,7 +434,14 @@
   }
   .tile[data-panorama] .cover {
     height: auto;
+    min-height: 0;
     aspect-ratio: 1;
+  }
+  .tile[data-panorama] .cardImage {
+    object-position: 85% 50%;
+  }
+  .sky {
+    object-position: 78% 52%;
   }
   .heroInner {
     min-height: 365px;
@@ -540,6 +559,10 @@
   }
 }
 @media (max-width: 479px) {
+  .filters button {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
   .grid {
     grid-template-columns: 1fr;
   }
@@ -560,11 +583,24 @@
     padding: 7px 9px;
     border-radius: 5px;
   }
+  .viewerInner {
+    padding: 12px;
+  }
+  .viewerFooter {
+    gap: 6px;
+  }
+  .viewerFooter a {
+    padding-inline: 12px;
+  }
 }
 
+.errorShell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+}
 .error {
   background: var(--canvas);
-  min-height: calc(100svh - 70px);
   display: grid;
   align-items: center;
 }
@@ -573,11 +609,12 @@
   grid-template-columns: minmax(0, 1fr) minmax(240px, 0.85fr);
   align-items: center;
   gap: clamp(32px, 6vw, 100px);
-  padding-block: clamp(44px, 7vw, 96px);
+  padding-block: clamp(24px, min(7vw, 5svh), 96px);
 }
 .title {
   color: var(--text);
   max-width: 16ch;
+  overflow-wrap: anywhere;
   font-size: clamp(38px, 4.5vw, 64px);
   font-weight: 600;
   line-height: 1.05;

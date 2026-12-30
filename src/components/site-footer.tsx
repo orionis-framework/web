@@ -116,7 +116,13 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
                   <figcaption>{label}</figcaption>
                   <div className="install-command">
                     <Terminal size={19} aria-hidden="true" />
-                    <code>{command}</code>
+                    <code>
+                      {command
+                        .split(/(--[\w-]+)/)
+                        .map((part) =>
+                          part.startsWith('--') ? <span key={part}>{part}</span> : part,
+                        )}
+                    </code>
                     <CopyCodeButton
                       code={command}
                       label={`${translate('examples.copyCommand')} (${command})`}

@@ -488,24 +488,26 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                           </li>
                         ))}
                       </ul>
-                      <a
-                        href={documentationUrl(locale, feature.guide)}
-                        hrefLang={locale}
-                        className="capability-link"
-                      >
-                        {translate(`features.guides.${feature.slug}`)}
-                        <ArrowUpRight size={15} aria-hidden="true" />
-                      </a>
-                      {feature.slug === 'inspector' && (
+                      <div className="capability-actions">
                         <a
-                          href={inspectorUrl(locale)}
+                          href={documentationUrl(locale, feature.guide)}
                           hrefLang={locale}
                           className="capability-link"
                         >
-                          {translate('inspector.cta')}
+                          {translate(`features.guides.${feature.slug}`)}
                           <ArrowUpRight size={15} aria-hidden="true" />
                         </a>
-                      )}
+                        {feature.slug === 'inspector' && (
+                          <a
+                            href={inspectorUrl(locale)}
+                            hrefLang={locale}
+                            className="capability-link"
+                          >
+                            {translate('inspector.cta')}
+                            <ArrowUpRight size={15} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
                     </article>
                   );
                 })}
