@@ -13,6 +13,7 @@ it.each([
 ] as const)(
   'copies the Reactor invocation and previews options in %s',
   async (locale, demo, copy, copied) => {
+    const command = locale === 'es' ? 'uv run orionis reactor --lang es' : 'uv run orionis reactor';
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal(
       'navigator',
@@ -24,7 +25,7 @@ it.each([
       'href',
       `https://docs.orionis-framework.com/${locale}/console/reactor/`,
     );
-    expect(screen.getByText('uv run orionis reactor')).toBeVisible();
+    expect(screen.getByText(command)).toBeVisible();
     expect(screen.getByRole('group', { name: demo })).toBeVisible();
 
     const preview = screen.getByRole('status');
@@ -41,7 +42,7 @@ it.each([
     expect(writeText).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: copy }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith('uv run orionis reactor'));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(command));
     expect(await screen.findByRole('button', { name: copied })).toBeVisible();
   },
 );

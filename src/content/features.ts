@@ -35,6 +35,7 @@ export interface FeatureContent {
 }
 
 export interface Feature {
+  guide: DocumentationPage;
   slug: string;
   order: number;
   icon: IconName;
@@ -45,6 +46,7 @@ export interface Feature {
 export const features: Feature[] = [
   {
     slug: 'http',
+    guide: 'http/routing',
     order: 1,
     icon: 'server',
     accent: 'blue',
@@ -75,6 +77,7 @@ export const features: Feature[] = [
   },
   {
     slug: 'realtime',
+    guide: 'realtime/javascript-client',
     order: 2,
     icon: 'radio',
     accent: 'cyan',
@@ -105,6 +108,7 @@ export const features: Feature[] = [
   },
   {
     slug: 'streams',
+    guide: 'realtime/streaming-and-sse',
     order: 3,
     icon: 'workflow',
     accent: 'cyan',
@@ -135,6 +139,7 @@ export const features: Feature[] = [
   },
   {
     slug: 'orm',
+    guide: 'orm',
     order: 4,
     icon: 'database',
     accent: 'blue',
@@ -165,6 +170,7 @@ export const features: Feature[] = [
   },
   {
     slug: 'cache',
+    guide: 'cache/caching-values',
     order: 5,
     icon: 'layers',
     accent: 'gold',
@@ -195,6 +201,7 @@ export const features: Feature[] = [
   },
   {
     slug: 'queues',
+    guide: 'queues/jobs-and-dispatch',
     order: 6,
     icon: 'blocks',
     accent: 'blue',
@@ -225,6 +232,7 @@ export const features: Feature[] = [
   },
   {
     slug: 'mcp',
+    guide: 'mcp/servers-and-routes',
     order: 7,
     icon: 'bot',
     accent: 'gold',
@@ -255,6 +263,7 @@ export const features: Feature[] = [
   },
   {
     slug: 'container',
+    guide: 'application/container',
     order: 8,
     icon: 'box',
     accent: 'cyan',
@@ -285,6 +294,7 @@ export const features: Feature[] = [
   },
   {
     slug: 'http-client',
+    guide: 'http-client',
     order: 9,
     icon: 'send',
     accent: 'blue',
@@ -315,6 +325,7 @@ export const features: Feature[] = [
   },
   {
     slug: 'inspector',
+    guide: 'mcp/http-and-clients',
     order: 10,
     icon: 'scanSearch',
     accent: 'cyan',
@@ -327,7 +338,7 @@ export const features: Feature[] = [
         bullets: [
           'Inspect schemas and run tests',
           'Export reports locally',
-          'Allow the Inspector origin through CORS to connect',
+          'Add the Inspector origin to MCP allowed_origins and enable HTTP CORS preflight',
         ],
       },
       es: {
@@ -338,7 +349,7 @@ export const features: Feature[] = [
         bullets: [
           'Inspecciona schemas y ejecuta pruebas',
           'Exporta los informes localmente',
-          'Permite el origen del Inspector en CORS para conectarte',
+          'Incluye el origen del Inspector en allowed_origins de MCP y habilita la solicitud previa de CORS en HTTP',
         ],
       },
     },
@@ -400,11 +411,12 @@ export const ecosystemFeatures: EcosystemFeature[] = [
     content: {
       en: {
         title: 'Storage, anywhere',
-        summary: 'One async API for local files, S3, Azure Blob and Google Cloud Storage.',
+        summary: 'One async API for memory, local files, S3, Azure Blob and Google Cloud Storage.',
       },
       es: {
-        title: 'Storage, donde sea',
-        summary: 'Una API async para archivos locales, S3, Azure Blob y Google Cloud Storage.',
+        title: 'Almacenamiento',
+        summary:
+          'Una API asíncrona para memoria, archivos locales, S3, Azure Blob y Google Cloud Storage.',
       },
     },
   },
@@ -415,11 +427,13 @@ export const ecosystemFeatures: EcosystemFeature[] = [
     content: {
       en: {
         title: 'Expressive mail',
-        summary: 'Reusable mailables, templates, attachments and SMTP or custom transports.',
+        summary:
+          'Preview .eml files locally and send messages with attachments via SMTP or custom transports.',
       },
       es: {
         title: 'Correo expresivo',
-        summary: 'Mailables reutilizables, plantillas, adjuntos y transportes SMTP o propios.',
+        summary:
+          'Revisa archivos .eml en local y envía mensajes con adjuntos por SMTP o con transportes propios.',
       },
     },
   },
@@ -504,16 +518,16 @@ export const ecosystemFeatures: EcosystemFeature[] = [
   },
   {
     slug: 'security',
-    guide: 'cryptography/hashing',
+    guide: 'cryptography/encryption',
     icon: 'key',
     content: {
       en: {
         title: 'Hashing & encryption',
-        summary: 'Argon2id, bcrypt and application-keyed AES-CBC or AES-GCM encryption.',
+        summary: 'Hash passwords with Argon2id or bcrypt and encrypt data with AES-GCM.',
       },
       es: {
         title: 'Hashing y cifrado',
-        summary: 'Argon2id, bcrypt y cifrado AES-CBC o AES-GCM con la clave de aplicación.',
+        summary: 'Protege contraseñas con Argon2id o bcrypt y cifra datos con AES-GCM.',
       },
     },
   },

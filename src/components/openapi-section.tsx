@@ -13,8 +13,13 @@ interface OpenApiSectionProps {
 }
 
 const examples = [
-  { status: 200, label: 'success', request: '{"units": 3}', response: '{"total": 75}' },
-  { status: 422, label: 'validation', request: '{}', response: 'errors.units[0].rule = "missing"' },
+  { status: 200, label: 'success', request: '{"quantity": 3}', response: '{"total_cents": 750}' },
+  {
+    status: 422,
+    label: 'validation',
+    request: '{}',
+    response: 'errors.quantity[0].rule = "missing"',
+  },
 ] as const;
 
 function code(value: ReactNode) {

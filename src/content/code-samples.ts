@@ -2,20 +2,27 @@ import type { PythonSampleTab } from '@/components/code-sample-tabs';
 
 export type SampleDefinition = Omit<PythonSampleTab, 'highlightedCode'> & {
   command: string;
+  fileName: string;
   source: string;
 };
 
-export const openApiRoute = `from orionis.schemas import Schema
+export const openApiRoute = `from orionis.http import response
+from orionis.schemas import Schema
 from orionis.support.facades import Route
 
+
 class Order(Schema):
-    units: int
+    quantity: int
+
 
 class Quote(Schema):
-    total: int
+    total_cents: int
+
 
 async def quote(order: Order) -> Quote:
-    return Quote(total=order.units * 25)
+    total = order.quantity * 250
+    return response.schema(Quote(total_cents=total))
+
 
 Route.post("/quote", quote).document(
     visibility="public", security=(),
@@ -24,21 +31,32 @@ Route.post("/quote", quote).document(
 export const codeSamples: SampleDefinition[] = [
   {
     id: 'http',
-    guide: 'http/controllers',
+    guide: 'getting-started/quick-start',
     label: 'HTTP',
-    fileName: 'app/http/controllers/status_controller.py',
-    command: 'make:http-controller status --api',
+    fileName: 'app/http/controllers/quote_controller.py',
+    command: 'make:http-controller quote --api',
     source: 'http_controller.stub',
     code: `from orionis.http import JSONResponse, response
 from orionis.http.base import BaseController
 
-class StatusController(BaseController):
 
-    async def index(self) -> JSONResponse:
+class PriceService:
+    def total(self, quantity: int) -> int:
+        return quantity * 250
+
+
+class QuoteController(BaseController):
+    async def show(self, quantity: int, prices: PriceService) -> JSONResponse:
         return response.json({
-            "framework": "Orionis",
-            "status": "ready",
-        })`,
+            "quantity": quantity,
+            "total_cents": prices.total(quantity),
+        })
+
+# routes/api.py
+# from orionis.support.facades import Route
+# from app.http.controllers.quote_controller import QuoteController
+# Route.get("/api/quotes/{quantity:int}", [QuoteController, "show"])
+# GET /api/quotes/3 → {"quantity": 3, "total_cents": 750}`,
   },
   {
     id: 'httpClient',
@@ -51,13 +69,22 @@ class StatusController(BaseController):
 from orionis.http.base import BaseController
 from orionis.http.client.contracts.manager import IHttpManager
 
+
 class CatalogController(BaseController):
 
     async def index(self, http: IHttpManager) -> JSONResponse:
-        # Configure the catalog HTTPS profile in config/http_client.py.
         catalog = http.client("catalog").acceptJson()
         result = await catalog.query("/products", json={"in_stock": True})
-        return response.json(result.throw().json())`,
+        return response.json(result.throw().json())
+
+# .env — replace the example origin with your catalog's URL
+# HTTP_CLIENT_ALLOWED_ORIGINS="list:['https://catalog.example.com']"
+# HTTP_CLIENT_CLIENTS="dict:{'catalog': {'base_url': 'https://catalog.example.com'}}"
+
+# routes/api.py
+# from orionis.support.facades import Route
+# from app.http.controllers.catalog_controller import CatalogController
+# Route.get("/api/catalog", [CatalogController, "index"])`,
   },
   {
     id: 'realtime',
@@ -68,6 +95,7 @@ class CatalogController(BaseController):
     source: 'realtime_hub.stub',
     code: `from orionis.realtime import Hub, remote
 
+
 class NotificationHub(Hub):
 
     @remote
@@ -76,6 +104,8 @@ class NotificationHub(Hub):
         return delivery.sent
 
 # routes/websocket.py
+# from orionis.support.facades import Route
+# from app.realtime.hubs.notification_hub import NotificationHub
 # Route.hub("/realtime/notifications", NotificationHub)`,
   },
   {
@@ -86,6 +116,7 @@ class NotificationHub(Hub):
     command: 'make:realtime-socket echo',
     source: 'realtime_socket.stub',
     code: `from orionis.http import WebSocket, WebSocketDisconnected
+
 
 class EchoSocket:
 
@@ -101,6 +132,8 @@ class EchoSocket:
             await socket.close()
 
 # routes/websocket.py
+# from orionis.support.facades import Route
+# from app.realtime.sockets.echo_socket import EchoSocket
 # Route.websocket("/ws/echo", EchoSocket)`,
   },
   {
@@ -115,6 +148,7 @@ from collections.abc import AsyncIterator
 from orionis.http import EventStreamResponse, ServerSentEvent, response
 from orionis.http.base import BaseController
 
+
 class ProgressController(BaseController):
 
     async def __call__(self) -> EventStreamResponse:
@@ -127,6 +161,8 @@ class ProgressController(BaseController):
         return response.eventStream(events())
 
 # routes/api.py
+# from orionis.support.facades import Route
+# from app.http.controllers.progress_controller import ProgressController
 # Route.get("/progress", ProgressController)`,
   },
   {
@@ -139,10 +175,11 @@ class ProgressController(BaseController):
     code: `from typing import ClassVar
 from orionis.orm import Integer, Model, String
 
+
 class Customer(Model):
     id = Integer().primary().autoIncrement()
     name = String(120)
-    status = String(50)
+    status = String(50).default("active")
     email = String(255).unique()
 
     fillable: ClassVar[list[str]] = ["name", "email"]
@@ -164,6 +201,7 @@ from orionis.cache.contracts import ICacheManager
 from orionis.http import JSONResponse
 from orionis.http.base import BaseController
 
+
 class UserStatsController(BaseController):
 
     async def __call__(self, cache: ICacheManager) -> JSONResponse:
@@ -171,7 +209,12 @@ class UserStatsController(BaseController):
             return await User.query().count()
 
         total = await cache.remember("users:count", 60, count_users)
-        return JSONResponse({"users": total})`,
+        return JSONResponse({"users": total})
+
+# routes/api.py
+# from orionis.support.facades import Route
+# from app.http.controllers.user_stats_controller import UserStatsController
+# Route.get("/api/users/count", UserStatsController)`,
   },
   {
     id: 'queues',
@@ -184,6 +227,7 @@ class UserStatsController(BaseController):
 from orionis.logging.contracts.logger import ILogger
 from orionis.queues import BaseJob
 from orionis.support.facades import Queue
+
 
 class ProcessInvoiceJob(BaseJob):
 
@@ -215,17 +259,34 @@ async def submit_invoice(record_id: int) -> str:
     fileName: 'app/mcp/servers/orionis_server.py',
     command: 'make:mcp-server orionis',
     source: 'mcp_server.stub',
-    code: `from orionis.mcp import Server
+    code: `from orionis.mcp import McpResponse, Server, Tool
+from orionis.schemas import Schema
+
+
+class EchoInput(Schema):
+    message: str
+
+
+class EchoTool(Tool[EchoInput]):
+    name = "echo"
+    description = "Repeat a message."
+    input = EchoInput
+
+    async def handle(self, payload: EchoInput) -> McpResponse:
+        return McpResponse.text(payload.message)
+
 
 class OrionisServer(Server):
 
     name = "Orionis Server"
     version = "1.0.0"
-    instructions = "Describe the capabilities of this server."
+    instructions = "Call echo with a message."
+    tools = (EchoTool,)
 
-    tools = ()
-    resources = ()
-    prompts = ()`,
+# routes/ai.py
+# from orionis.support.facades import Mcp
+# from app.mcp.servers.orionis_server import OrionisServer
+# Mcp.web("/mcp/echo", OrionisServer)`,
   },
   {
     id: 'console',
@@ -237,6 +298,7 @@ class OrionisServer(Server):
     code: `from typing import ClassVar
 from orionis.console import Argument
 from orionis.console.base import BaseCommand
+
 
 class GreetCommand(BaseCommand):
 
@@ -250,7 +312,9 @@ class GreetCommand(BaseCommand):
     ]
 
     async def handle(self) -> None:
-        self.success(f"Hello, {self.getArgument('name')}!")`,
+        self.success(f"Hello, {self.getArgument('name')}!")
+
+# uv run orionis app:greet Ada`,
   },
   {
     id: 'middleware',
@@ -262,6 +326,7 @@ class GreetCommand(BaseCommand):
     code: `from orionis.http import BaseMiddleware, NextCallable
 from orionis.http import Request, Response
 
+
 class PoweredByMiddleware(BaseMiddleware):
 
     async def handle(
@@ -271,7 +336,11 @@ class PoweredByMiddleware(BaseMiddleware):
     ) -> Response:
         response = await call_next()
         response.setHeader("X-Powered-By", "Orionis")
-        return response`,
+        return response
+
+# bootstrap/app.py — before app.create()
+# from app.http.middleware.powered_by_middleware import PoweredByMiddleware
+# app.withMiddleware(PoweredByMiddleware)`,
   },
   {
     id: 'mail',
@@ -281,6 +350,8 @@ class PoweredByMiddleware(BaseMiddleware):
     command: 'make:mail welcome',
     source: 'mail.stub',
     code: `from orionis.mail import Content, Envelope, Mailable
+from orionis.support.facades import Mail
+
 
 class WelcomeMail(Mailable):
 
@@ -291,46 +362,60 @@ class WelcomeMail(Mailable):
         return Content(
             text="Your next great idea starts with Orionis.",
             html="<h1>Welcome to Orionis.</h1>",
-        )`,
+        )
+
+
+async def save_welcome(email: str) -> None:
+    manager = await Mail.resolve()
+    await (
+        manager.mailer("file")
+        .fromAddress("notifications@example.com", "Example App")
+        .to(email)
+        .send(WelcomeMail)
+    )`,
   },
   {
     id: 'tests',
     guide: 'testing/writing-and-running-tests',
     label: 'Tests',
-    fileName: 'tests/test_arithmetic.py',
-    command: 'make:test arithmetic',
+    fileName: 'tests/test_quote.py',
+    command: 'make:test quote',
     source: 'test.stub',
     code: `from orionis.test import TestCase
+from app.http.controllers.quote_controller import PriceService
 
-class TestArithmetic(TestCase):
 
-    async def testAddition(self) -> None:
-        self.assertEqual(2 + 2, 4)
+class TestQuote(TestCase):
+    def testThreeItems(self, prices: PriceService) -> None:
+        self.assertEqual(prices.total(3), 750)
 
-    async def testFrameworkName(self) -> None:
-        self.assertIn("Orionis", "Hello, Orionis!")`,
+    def testFourItems(self, prices: PriceService) -> None:
+        self.assertEqual(prices.total(4), 1000)
+
+# uv run orionis tests --start-dir tests/test_quote.py`,
   },
   {
     id: 'migrations',
     guide: 'database/migrations',
     label: 'Migrations',
-    fileName: 'database/migrations/m20261203181730_create_scheduler_tasks_table.py',
-    command: 'make:database-migration create_scheduler_tasks_table',
+    fileName: 'database/migrations/mYYYYMMDDHHMMSS_create_customers_table.py',
+    command: 'make:database-migration create_customers_table',
     source: 'database_migration.stub',
     code: `from orionis.database import Migration
 from orionis.support.facades import Schema
 
-class CreateSchedulerTasksTable(Migration):
+
+class CreateCustomersTable(Migration):
 
     async def up(self) -> None:
-        async with Schema.create("scheduler_tasks") as table:
-            table.unicode("id", 191).primary().comment("Job ID")
-            table.float("next_run_time").nullable().index().comment("Next Run Time")
-            table.largeBinary("job_state").comment("Job State")
-            table.comment("Table to store scheduled jobs (tasks).")
+        async with Schema.create("customers") as table:
+            table.id()
+            table.string("name", 120)
+            table.string("status", 50).default("active")
+            table.string("email", 255).unique()
 
     async def down(self) -> None:
-        await Schema.drop("scheduler_tasks")`,
+        await Schema.drop("customers")`,
   },
   {
     id: 'facades',
@@ -339,12 +424,20 @@ class CreateSchedulerTasksTable(Migration):
     fileName: 'app/facades/my_service.py',
     command: 'make:facade my_service --accessor my-service',
     source: 'facade.stub',
-    code: `from orionis.container.facades.facade import Facade
+    code: `from orionis.container.facades import Facade
+
 
 class MyService(Facade):
 
     @classmethod
     def getFacadeAccessor(cls) -> str:
-        return "my-service"`,
+        return "my-service"
+
+# app/providers/app_service_provider.py — AppServiceProvider.register()
+# from app.http.controllers.quote_controller import PriceService
+# self.app.singleton(None, PriceService, alias="my-service")
+
+# from app.facades.my_service import MyService
+# total_cents = await MyService.total(3)  # 750`,
   },
 ];

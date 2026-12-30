@@ -30,10 +30,12 @@ Route.get("/project", project)`,
     framework: 'Vue',
     language: 'xml',
     fileName: 'resources/js/Pages/Project.vue',
-    code: `<script setup>
+    code: `<script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 
-defineProps({ project: { type: Object, required: true } });
+defineProps<{
+  project: { name: string; url: string };
+}>();
 </script>
 
 <template>
@@ -58,10 +60,14 @@ export default function Project({ project }: Props) {
     framework: 'Svelte',
     language: 'xml',
     fileName: 'resources/js/Pages/Project.svelte',
-    code: `<script>
+    code: `<script lang="ts">
   import { Link } from '@inertiajs/svelte';
 
-  let { project } = $props();
+  type Props = {
+    project: { name: string; url: string };
+  };
+
+  let { project }: Props = $props();
 </script>
 
 <Link href={project.url}>{project.name}</Link>`,

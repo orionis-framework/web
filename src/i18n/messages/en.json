@@ -116,7 +116,9 @@
       "inertia": "Inertia",
       "reactor": "Reactor",
       "menuInertia": "Connect Vue, React or Svelte to Python.",
-      "menuReactor": "Find and run commands in your terminal."
+      "menuReactor": "Find and run commands in your terminal.",
+      "start": "New project",
+      "menuStart": "Ten templates and setup commands"
     },
     "theme": {
       "switchToLight": "Switch to light theme",
@@ -129,7 +131,7 @@
       "taglineFirst": "Stop assembling.",
       "taglineSecond": "Start building.",
       "description": "Build a Python application with <frontend>Vue, React or Svelte</frontend>. Serve APIs, stream live events and run background jobs from the same project.",
-      "installCta": "Install Orionis",
+      "installCta": "Choose a template",
       "githubCta": "GitHub",
       "starCta": "Star on GitHub",
       "starHint": "Open the repository on GitHub and click Star.",
@@ -185,7 +187,7 @@
       "eyebrow": "The developer experience",
       "titleFirst": "Expressive code.",
       "titleSecond": "Unmistakably Python.",
-      "description": "Explore Orionis components and copy the commands to generate them. Open Inertia to compare one Python route with all three page components.",
+      "description": "Start with HTTP in a Slim API project. Copy the controller and register the route shown at the end of the example. Open Tests to check the pricing service or Inertia to compare Vue, React and Svelte.",
       "tabsLabel": "Orionis component examples",
       "explorer": "Explorer",
       "lines": "Lines",
@@ -233,9 +235,9 @@
       "titleSecond": "Try them in Swagger UI.",
       "description": "In <code>bootstrap/app.py</code>, add <code>docs=\"/docs\"</code> to <code>withRouting()</code>. Start your app and open <code>/docs</code>. Swagger UI reads <code>/openapi.json</code> directly from your app.",
       "operation": "Example requests and responses",
-      "schema": "Orionis derives the request body and both responses from the typed route. The <code>units</code> field is a required integer.",
+      "schema": "Send <code>quantity</code> as an integer. The handler uses <code>response.schema()</code> to return the total in cents. Omitting the quantity produces HTTP 422.",
       "success": "Quote calculated",
-      "validation": "Missing units",
+      "validation": "Missing quantity",
       "request": "Request",
       "response": "Response",
       "error": "Validation detail",
@@ -243,11 +245,22 @@
       "guide": "Read the OpenAPI guide"
     },
     "features": {
-      "queueGuide": "Configure unique jobs and retries",
       "eyebrow": "The framework, connected",
       "titleFirst": "A complete foundation.",
       "titleSecond": "An advantage at every layer.",
-      "description": "From your first endpoint to background work and AI clients. Components designed to share contracts, configuration and application lifecycles."
+      "description": "From your first endpoint to background work and AI clients. Components designed to share contracts, configuration and application lifecycles.",
+      "guides": {
+        "http": "Define an HTTP route",
+        "realtime": "Connect the JavaScript client",
+        "streams": "Stream events with SSE",
+        "orm": "Explore the ORM",
+        "cache": "Cache application data",
+        "queues": "Configure unique jobs and retries",
+        "mcp": "Register an MCP server",
+        "container": "Resolve dependencies",
+        "http-client": "Configure the HTTP client",
+        "inspector": "Configure Inspector access"
+      }
     },
     "realtimeDiagram": {
       "label": "Clients communicate with the hub, which sends events to members of a group.",
@@ -301,12 +314,13 @@
     },
     "start": {
       "cosmo": "<link>Meet Cosmo</link>, your companion for building with Orionis.",
-      "eyebrow": "Your next project starts here",
-      "titleFirst": "Big ideas.",
-      "titleSecond": "A framework to match.",
-      "createProject": "Create an application",
-      "description": "Choose a blank project, the full application, or a stack for server-rendered pages, HTTP APIs, MCP servers, realtime connections or background workers.",
-      "reactor": "Open Reactor in the project root"
+      "eyebrow": "Inside your project",
+      "titleFirst": "Look up an API.",
+      "titleSecond": "Explore commands.",
+      "description": "From your application root, look up the signature and examples for Route.get in the local documentation. Open Reactor to find commands and review their options.",
+      "reactor": "Open Reactor in the project root",
+      "inspect": "Look up Route.get in English",
+      "guide": "Read the local documentation guide"
     },
     "footer": {
       "cosmo": "Meet Cosmo",
@@ -324,7 +338,9 @@
       "unavailable": "View source",
       "granianLicense": "Granian license",
       "madeFor": "Async-first. Rust-powered. Open source.",
-      "copyright": "© {years}{name}. MIT License."
+      "copyright": "© {years}{name}. MIT License.",
+      "installation": "Installation",
+      "quickStart": "Quick start"
     },
     "inspector": {
       "cta": "Open Inspector"
@@ -340,6 +356,69 @@
       "guide": "Inertia guide",
       "play": "Play animation",
       "pause": "Pause animation"
+    },
+    "starter": {
+      "eyebrow": "Project installer",
+      "title": "Choose a template.",
+      "accent": "Run your first check.",
+      "requirements": "Start in a parent folder with uv and Git on your PATH. Use a new folder name. Inertia also needs Node.js and npm.",
+      "installer": "Installation guide",
+      "choice": "Project template",
+      "copy": "Copy commands",
+      "copied": "Copied",
+      "manual": "Select the commands above and copy them with your keyboard.",
+      "templates": {
+        "slim_api": {
+          "title": "Slim API",
+          "result": "returns HTTP 200 with “status” set to “healthy”. Open /api/example at the address printed by the server.",
+          "guide": "Add a controller, a service and a test"
+        },
+        "master": {
+          "title": "Full app",
+          "result": "opens the home page. Try signing up to test the authentication flow.",
+          "guide": "Explore authentication"
+        },
+        "ssr": {
+          "title": "Jinja · SSR",
+          "result": "renders the welcome page on the server. Edit the template and refresh the page.",
+          "guide": "Render a Jinja view"
+        },
+        "blank": {
+          "title": "Blank",
+          "result": "is the health check. This template leaves the home page for you to build.",
+          "guide": "Register your first route"
+        },
+        "slim_mcp": {
+          "title": "Slim MCP",
+          "result": "accepts MCP requests. Connect an HTTP MCP client to this path and call the echo tool.",
+          "guide": "Connect the MCP Inspector"
+        },
+        "slim_realtime": {
+          "title": "Realtime",
+          "result": "is the hub path. Connect with the Orionis JavaScript client to test a round trip.",
+          "guide": "Connect a realtime client"
+        },
+        "slim_worker": {
+          "title": "Worker",
+          "result": "lists scheduled commands, including app:dispatch-example. This template runs in the terminal.",
+          "guide": "Start a queue worker"
+        },
+        "vue": {
+          "title": "Inertia · Vue",
+          "result": "loads the Vue page at the Orionis address. Try /sign-up while Vite is running.",
+          "guide": "Build a page with Inertia"
+        },
+        "react": {
+          "title": "Inertia · React",
+          "result": "loads the React page at the Orionis address. Try /sign-up while Vite is running.",
+          "guide": "Build a page with Inertia"
+        },
+        "svelte": {
+          "title": "Inertia · Svelte",
+          "result": "loads the Svelte page at the Orionis address. Try /sign-up while Vite is running.",
+          "guide": "Build a page with Inertia"
+        }
+      }
     }
   }
 }

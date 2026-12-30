@@ -10,7 +10,7 @@ export const site = {
   fullName: 'Orionis Framework',
   author: 'Raul Mauricio U\u00f1ate & Orionis Team',
   url: 'https://orionis-framework.com',
-  installCommand: 'uvx --from orionis-installer orionis new',
+  installCommand: 'uvx --python 3.14 --from orionis-installer orionis new',
   projectCli: 'uv run orionis',
   socialImage: '/images/seo/seo.png',
   sponsorshipEmail: 'raulmauriciounate@gmail.com',
@@ -31,6 +31,7 @@ export const site = {
 export type DocumentationPage =
   | 'getting-started'
   | 'getting-started/installation'
+  | 'getting-started/quick-start'
   | 'application/container'
   | 'application/container/bindings-and-invocation'
   | 'application/container/facades'
@@ -43,18 +44,21 @@ export type DocumentationPage =
   | 'console/commands-and-arguments'
   | 'console/reactor'
   | 'console/task-scheduling'
+  | 'cryptography/encryption'
   | 'cryptography/hashing'
   | 'database/migrations'
   | 'http'
   | 'http-client'
   | 'http/controllers'
   | 'http/middleware'
+  | 'http/routing'
   | 'inertia'
   | 'localization'
   | 'logging/configuration'
   | 'mail'
   | 'mail/composing-mail'
   | 'mcp'
+  | 'mcp/http-and-clients'
   | 'mcp/servers-and-routes'
   | 'mcp/testing'
   | 'openapi'
@@ -62,15 +66,18 @@ export type DocumentationPage =
   | 'orm/models-and-attributes'
   | 'queues'
   | 'queues/jobs-and-dispatch'
+  | 'queues/workers'
   | 'realtime'
   | 'realtime/groups-and-deployment'
   | 'realtime/hubs-and-methods'
+  | 'realtime/javascript-client'
   | 'realtime/streaming-and-sse'
   | 'realtime/websocket'
   | 'sessions'
   | 'storage'
   | 'testing'
   | 'testing/writing-and-running-tests'
+  | 'utilities/guidelines'
   | 'validation'
   | 'views'
   | 'contribute/guide'
@@ -95,7 +102,12 @@ export function inspectorUrl(locale: Locale): string {
   return `${site.inspector}/${locale === 'es' ? 'es/' : ''}`;
 }
 
+export function reactorCommand(locale: Locale): string {
+  return `${site.projectCli} reactor${locale === 'es' ? ' --lang es' : ''}`;
+}
+
 export const nav: { key: string; href: string }[] = [
+  { key: 'start', href: '#getting-started' },
   { key: 'features', href: '#features' },
   { key: 'architecture', href: '#architecture' },
   { key: 'inertia', href: '#inertia' },
@@ -142,7 +154,7 @@ export function getPageMetadata(
     width: 1731,
     height: 909,
     type: 'image/png',
-    alt: 'Orionis Framework: async-first Python, powered by Rust.',
+    alt: metadataContent[locale].title,
   };
 
   return {
@@ -150,6 +162,7 @@ export function getPageMetadata(
     title: content.title,
     description: content.description,
     applicationName: site.fullName,
+    other: process.env.GITHUB_SHA ? { 'orionis:revision': process.env.GITHUB_SHA } : undefined,
     authors: [{ name: site.author }],
     creator: site.author,
     publisher: 'Orionis Team',

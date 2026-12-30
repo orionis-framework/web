@@ -36,9 +36,23 @@ describe('official site metadata', () => {
   it('uses the requested author and project installer consistently', () => {
     expect(site.author).toBe('Raul Mauricio U\u00f1ate & Orionis Team');
     expect(packageInfo.author).toBe(site.author);
-    expect(site.installCommand).toBe('uvx --from orionis-installer orionis new');
+    expect(site.installCommand).toBe('uvx --python 3.14 --from orionis-installer orionis new');
     expect(site.projectCli).toBe('uv run orionis');
     expect(getPageMetadata('en').authors).toEqual([{ name: site.author }]);
+  });
+
+  it('identifies deployed builds and localizes the preview image description', () => {
+    vi.stubEnv('GITHUB_SHA', undefined);
+    expect(getPageMetadata('en').other).toBeUndefined();
+    vi.stubEnv('GITHUB_SHA', 'build-revision');
+    for (const locale of ['en', 'es'] as const) {
+      const metadata = getPageMetadata(locale);
+      expect(metadata).toMatchObject({
+        other: { 'orionis:revision': 'build-revision' },
+        openGraph: { images: [{ alt: metadata.title }] },
+        twitter: { images: [{ alt: metadata.title }] },
+      });
+    }
   });
 
   it('publishes localized canonical URLs and language alternatives', () => {

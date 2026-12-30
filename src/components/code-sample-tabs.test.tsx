@@ -213,7 +213,7 @@ describe('component catalog', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Migrations' }));
     expect(screen.getByRole('tabpanel', { name: 'Migrations' })).toHaveTextContent(
-      'class CreateSchedulerTasksTable(Migration)',
+      'class CreateCustomersTable(Migration)',
     );
     fireEvent.click(screen.getByRole('tab', { name: 'Facades' }));
     expect(screen.getByRole('tabpanel', { name: 'Facades' })).toHaveTextContent(

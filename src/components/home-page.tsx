@@ -35,6 +35,7 @@ import hljs from 'highlight.js/lib/core';
 import javascript from 'highlight.js/lib/languages/javascript';
 import python from 'highlight.js/lib/languages/python';
 import xml from 'highlight.js/lib/languages/xml';
+import { ProjectStarter } from './project-starter';
 import { CodeSampleTabs, type CodeSampleTab } from './code-sample-tabs';
 import { ArchitectureScene } from './architecture-scene';
 import { ProtocolSwitch } from './protocol-switch';
@@ -232,13 +233,6 @@ export default async function HomePage({ locale }: { locale: Locale }) {
     getMessages({ locale }),
   ]);
   const features = getFeatures();
-  const featureLinks: Partial<Record<string, { href: string; label: string }>> = {
-    queues: {
-      href: documentationUrl(locale, 'queues/jobs-and-dispatch'),
-      label: translate('features.queueGuide'),
-    },
-    inspector: { href: inspectorUrl(locale), label: translate('inspector.cta') },
-  };
   const codeTabs: CodeSampleTab[] = codeSamples.map((sample) => ({
     ...sample,
     label: translate(`examples.labels.${sample.id}`),
@@ -311,10 +305,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                   })}
                 </p>
                 <div className="hero-actions">
-                  <a
-                    href={documentationUrl(locale, 'getting-started/installation')}
-                    className="button button-primary"
-                  >
+                  <a href="#getting-started" className="button button-primary">
                     {translate('hero.installCta')}
                     <ArrowRight size={17} aria-hidden="true" />
                   </a>
@@ -398,6 +389,8 @@ export default async function HomePage({ locale }: { locale: Locale }) {
             </div>
           </div>
 
+          <ProjectStarter locale={locale} />
+
           <CodeSampleTabs
             tabs={codeTabs}
             locale={locale}
@@ -455,7 +448,6 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                 {features.map((feature, index) => {
                   const Icon = featureIcons[feature.icon];
                   const content = featureContent(feature, locale);
-                  const link = featureLinks[feature.slug];
                   return (
                     <article
                       key={feature.slug}
@@ -496,9 +488,21 @@ export default async function HomePage({ locale }: { locale: Locale }) {
                           </li>
                         ))}
                       </ul>
-                      {link && (
-                        <a href={link.href} hrefLang={locale} className="capability-link">
-                          {link.label}
+                      <a
+                        href={documentationUrl(locale, feature.guide)}
+                        hrefLang={locale}
+                        className="capability-link"
+                      >
+                        {translate(`features.guides.${feature.slug}`)}
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </a>
+                      {feature.slug === 'inspector' && (
+                        <a
+                          href={inspectorUrl(locale)}
+                          hrefLang={locale}
+                          className="capability-link"
+                        >
+                          {translate('inspector.cta')}
                           <ArrowUpRight size={15} aria-hidden="true" />
                         </a>
                       )}

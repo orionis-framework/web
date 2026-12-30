@@ -69,23 +69,35 @@ npm test -- src/components/architecture-scene.test.tsx
 
 ## Explore the website
 
-| Try it on the site                                                                     | Live examples                                                                                                           |
-| :------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
-| **Inertia** · Follow `/project` from a Python route to Vue, React or Svelte.           | [English](https://orionis-framework.com/en/#inertia) · [Español](https://orionis-framework.com/es/#inertia)             |
-| **Code examples** · Copy a controller, a realtime hub or a queued job.                 | [English](https://orionis-framework.com/en/#examples) · [Español](https://orionis-framework.com/es/#examples)           |
-| **Reactor** · Toggle `--invoke` and `--api` to preview the `Order` controller command. | [English](https://orionis-framework.com/en/#reactor) · [Español](https://orionis-framework.com/es/#reactor)             |
-| **OpenAPI** · Compare the `200` and `422` responses for `POST /quote`.                 | [English](https://orionis-framework.com/en/#openapi) · [Español](https://orionis-framework.com/es/#openapi)             |
-| **HTTP benchmarks** · Change the worker count to compare throughput and latency.       | [English](https://orionis-framework.com/en/#benchmarks) · [Español](https://orionis-framework.com/es/#benchmarks)       |
-| **Cosmo** · Filter the gallery and download the Orionis mascot artwork.                | [English](https://orionis-framework.com/en/cosmo/#gallery) · [Español](https://orionis-framework.com/es/cosmo/#gallery) |
+| Try it on the site                                                                           | Live examples                                                                                                               |
+| :------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
+| **Project installer** · Choose one of ten templates, copy its commands and check the result. | [English](https://orionis-framework.com/en/#getting-started) · [Español](https://orionis-framework.com/es/#getting-started) |
+| **Inertia** · Follow `/project` from a Python route to Vue, React or Svelte.                 | [English](https://orionis-framework.com/en/#inertia) · [Español](https://orionis-framework.com/es/#inertia)                 |
+| **Code examples** · Copy a controller, a realtime hub or a queued job.                       | [English](https://orionis-framework.com/en/#examples) · [Español](https://orionis-framework.com/es/#examples)               |
+| **Reactor** · Toggle `--invoke` and `--api` to preview the `Order` controller command.       | [English](https://orionis-framework.com/en/#reactor) · [Español](https://orionis-framework.com/es/#reactor)                 |
+| **OpenAPI** · Compare the `200` and `422` responses for `POST /quote`.                       | [English](https://orionis-framework.com/en/#openapi) · [Español](https://orionis-framework.com/es/#openapi)                 |
+| **HTTP benchmarks** · Change the worker count to compare throughput and latency.             | [English](https://orionis-framework.com/en/#benchmarks) · [Español](https://orionis-framework.com/es/#benchmarks)           |
+| **Cosmo** · Filter the gallery and download the Orionis mascot artwork.                      | [English](https://orionis-framework.com/en/cosmo/#gallery) · [Español](https://orionis-framework.com/es/cosmo/#gallery)     |
 
 <details>
 <summary><strong>Running the Python examples</strong></summary>
 
 The website displays the [code samples](src/content/code-samples.ts) and [Inertia components](src/content/inertia-samples.ts) without sending sample requests.
 
-Create an application with `uvx --from orionis-installer orionis new`. From the new project directory, browse commands with `uv run orionis reactor` or run a command directly with `uv run orionis <command>`.
+The [template selector](src/content/starters.ts) follows the installation guide. Use a new folder name and have uv and Git on your PATH. To follow the HTTP and Tests tabs, create the same Slim API project used in the [quick start](https://docs.orionis-framework.com/en/getting-started/quick-start/).
 
-- **OpenAPI** · Add `docs="/docs"` to `withRouting()` in `bootstrap/app.py`, copy the quote route into `routes/api.py` and run `uv run orionis serve`. Swagger UI at `/docs` reads `/openapi.json` from your app.
+```bash
+uvx --python 3.14 --from orionis-installer orionis new shop --stack slim_api --no-interaction
+cd shop
+uv run orionis serve
+```
+
+Check `/api/example` for HTTP 200 and `"status": "healthy"`. Stop the server with Ctrl+C. Run the remaining commands inside the project.
+
+- **HTTP and Tests** · Copy the HTTP example into `app/http/controllers/quote_controller.py`. Register its imports and route in `routes/api.py` outside any prefix group. Restart the server and request `GET /api/quotes/3`. Expect `quantity` of 3 and `total_cents` of 750. Copy Tests into `tests/test_quote.py` and run `uv run orionis tests --start-dir tests/test_quote.py`. The quick start moves the service into its own module.
+- **OpenAPI** · Set `docs="/docs"` on `withRouting()` in `bootstrap/app.py`, add the separate quote route to `routes/api.py` outside any prefix group and run `uv run orionis serve`. In Swagger UI at `/docs`, submit `{"quantity": 3}` to `POST /quote` for `{"total_cents": 750}`. Sending `{}` produces HTTP 422.
+- **Reactor** · Browse commands with `uv run orionis reactor` or use `uv run orionis reactor --lang es` for Spanish.
+- **Inertia** · The Vue, React and Svelte recipes install `@orionis-framework/vite-plugin@latest`, check the frontend and start Orionis with Vite. The website itself uses its committed npm lockfile.
 - **HTTP client** · Configure a `catalog` profile in `config/http_client.py` for an allowed HTTPS origin that accepts `QUERY`.
 - **Database** · Run the ORM query inside an async function with a configured database. For the database queue, create its tables with `uv run orionis queue:migrate`.
 
@@ -101,9 +113,11 @@ npm run check:links
 npm run preview
 ```
 
-Open [the preview](http://127.0.0.1:4173/) and try a missing page to see the exported 404. To change the address, set `HOST` and `PORT` or run `npm run preview -- --host 127.0.0.1 --port 8080`. Run `npm run check:links:external` after building to check external URLs and documentation anchors too.
+Open [the preview](http://127.0.0.1:4173/) and try a missing page to see the exported 404. To change the address, set `HOST` and `PORT` or run `npm run preview -- --host 127.0.0.1 --port 8080`. Run `npm run check:docs` to validate the exported site and all routes in [DocumentationPage](src/lib/site.ts) against the published English and Spanish sitemap entries, including guides behind inactive tabs. Run `npm run check:links:external` to check other external URLs too.
 
-The [Pages workflow](.github/workflows/deploy-pages.yml) runs on pushes to `master` and on manual dispatch. It validates both languages and deploys only `out/`. Any static host can serve this directory without a Next.js server.
+Pull requests targeting `master` run the build and checks with read-only permissions. Pushes and manual workflow runs on `master` also publish the verified export to GitHub Pages. Each localized home page and gallery includes its build commit in the `orionis:revision` meta tag when GitHub supplies `GITHUB_SHA`.
+
+The [Pages workflow](.github/workflows/deploy-pages.yml) deploys only `out/`. Any static host can serve this directory without a Next.js server.
 
 <details>
 <summary><strong>Hosting, indexing and live data</strong></summary>
@@ -130,8 +144,9 @@ npm run typecheck
 npm run format:check
 npm run lint
 npm test
+npm run test:links
 npm run build
-npm run check:links
+npm run check:docs
 ```
 
 <details>

@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "test:links": "node --test scripts/check-links.test.mjs",
+    "check:docs": "node scripts/check-links.mjs --docs",
     "check:links": "node scripts/check-links.mjs",
     "check:links:external": "node scripts/check-links.mjs --external",
     "preview": "node scripts/preview.mjs",

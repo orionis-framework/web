@@ -1,4 +1,3 @@
-import { SiGithub } from '@icons-pack/react-simple-icons';
 import { ArrowRight, ArrowUpRight, Terminal } from 'lucide-react';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
@@ -8,7 +7,7 @@ import { FooterCopyright } from './footer-copyright';
 import { ProjectStats } from './project-stats';
 import type { Locale } from '@/i18n/routing';
 import { asset } from '@/lib/asset';
-import { documentationUrl, inspectorUrl, site } from '@/lib/site';
+import { documentationUrl, inspectorUrl, reactorCommand, site } from '@/lib/site';
 import styles from './home-cosmo.module.css';
 
 interface SiteFooterProps {
@@ -28,6 +27,14 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
       label: translate('footer.learn'),
       links: [
         { label: translate('nav.docs'), href: docsUrl },
+        {
+          label: translate('footer.installation'),
+          href: documentationUrl(locale, 'getting-started/installation'),
+        },
+        {
+          label: translate('footer.quickStart'),
+          href: documentationUrl(locale, 'getting-started/quick-start'),
+        },
         { label: 'OpenAPI · Swagger UI', href: documentationUrl(locale, 'openapi') },
         { label: translate('footer.api'), href: site.apiReference },
         { label: translate('nav.inspector'), href: inspectorUrl(locale) },
@@ -72,7 +79,7 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
     <footer id="community" className="site-footer">
       <div className="page-container">
         {showGettingStarted && (
-          <section id="getting-started" className="footer-cta" aria-labelledby="start-title">
+          <section id="project-tools" className="footer-cta" aria-labelledby="start-title">
             <div>
               <p className="eyebrow">{translate('start.eyebrow')}</p>
               <h2 id="start-title">
@@ -83,13 +90,11 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
               <p>{translate('start.description')}</p>
               <div className="hero-actions">
                 <a
-                  href={site.repo}
+                  href={documentationUrl(locale, 'utilities/guidelines')}
+                  hrefLang={locale}
                   className="button button-footer"
-                  target="_blank"
-                  rel="noreferrer"
                 >
-                  <SiGithub size={17} color="currentColor" aria-hidden="true" />
-                  GitHub
+                  {translate('start.guide')} <ArrowUpRight size={17} aria-hidden="true" />
                 </a>
               </div>
               <p className={styles.introduction}>
@@ -101,8 +106,11 @@ export async function SiteFooter({ locale, showGettingStarted = false }: SiteFoo
             <div className={styles.installArea}>
               <FooterCosmo />
               {[
-                { label: translate('start.createProject'), command: site.installCommand },
-                { label: translate('start.reactor'), command: `${site.projectCli} reactor` },
+                {
+                  label: translate('start.inspect'),
+                  command: `uv run --no-sync python -I -B -m orionis.guidelines --operation Route.get --lang ${locale}`,
+                },
+                { label: translate('start.reactor'), command: reactorCommand(locale) },
               ].map(({ label, command }) => (
                 <figure key={command} className={styles.commandStep}>
                   <figcaption>{label}</figcaption>

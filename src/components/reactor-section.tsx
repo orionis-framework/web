@@ -5,9 +5,8 @@ import { ArrowUpRight, ChevronRight, SquareTerminal } from 'lucide-react';
 import { CopyCodeButton } from './copy-code-button';
 import styles from './reactor-section.module.css';
 import type { Locale } from '@/i18n/routing';
-import { site } from '@/lib/site';
+import { reactorCommand, site } from '@/lib/site';
 
-const command = `${site.projectCli} reactor`;
 const switches = ['invoke', 'api'] as const;
 
 const messages = {
@@ -22,7 +21,7 @@ const messages = {
     demo: 'Interactive demo',
     options: 'Choose options for the Order controller',
     invoke: 'Single action',
-    api: 'JSON responses',
+    api: 'JSONResponse annotations',
     preview: 'Command preview',
   },
   es: {
@@ -36,7 +35,7 @@ const messages = {
     demo: 'Demo interactiva',
     options: 'Elige las opciones del controlador Order',
     invoke: 'Acción única',
-    api: 'Respuestas JSON',
+    api: 'Anotaciones JSONResponse',
     preview: 'Vista previa del comando',
   },
 } satisfies Record<Locale, Record<string, string>>;
@@ -59,6 +58,7 @@ function ReactorTitle() {
 
 export function ReactorSection({ locale }: { locale: Locale }) {
   const t = messages[locale];
+  const command = reactorCommand(locale);
   const [flags, setFlags] = useState({ invoke: false, api: true });
   const preview = [
     'make:http-controller',
@@ -95,7 +95,7 @@ export function ReactorSection({ locale }: { locale: Locale }) {
           <div className={styles.banner}>
             <div>
               <ReactorTitle />
-              <span>O R I O N I S &nbsp; v1.21.0</span>
+              <span>O R I O N I S</span>
             </div>
             <span className={styles.demo}>{t.demo}</span>
           </div>

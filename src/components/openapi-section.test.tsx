@@ -32,10 +32,10 @@ it.each(['en', 'es'] as const)('shows and copies the documented route in %s', as
     `https://docs.orionis-framework.com/${locale}/openapi`,
   );
   expect(screen.getByRole('figure')).toHaveTextContent('POST /quote');
-  expect(screen.getByText('{"units": 3}')).toBeVisible();
-  expect(screen.getByText('{"total": 75}')).toBeVisible();
+  expect(screen.getByText('{"quantity": 3}')).toBeVisible();
+  expect(screen.getByText('{"total_cents": 750}')).toBeVisible();
   fireEvent.click(screen.getByText(openapi.validation));
-  expect(screen.getByText('errors.units[0].rule = "missing"')).toBeVisible();
+  expect(screen.getByText('errors.quantity[0].rule = "missing"')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: examples.copyCode }));
   await waitFor(() => expect(writeText).toHaveBeenCalledWith(openApiRoute));
 });

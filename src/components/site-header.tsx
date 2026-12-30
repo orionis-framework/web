@@ -60,6 +60,7 @@ export function SiteHeader({
   }, []);
 
   const menuDescriptions: Record<string, string> = {
+    start: translate('nav.menuStart'),
     features: translate('nav.menuFeatures'),
     architecture: translate('nav.menuArchitecture'),
     inertia: translate('nav.menuInertia'),
@@ -93,7 +94,7 @@ export function SiteHeader({
             <ChevronDown size={14} aria-hidden="true" />
           </button>
           {nav
-            .filter(({ key }) => !['features', 'sponsors'].includes(key))
+            .filter(({ key }) => !['start', 'features', 'sponsors'].includes(key))
             .map((item) => (
               <a key={item.key} href={sectionBase + item.href}>
                 {translate(`nav.${item.key}`)}
@@ -122,6 +123,9 @@ export function SiteHeader({
           />
           <a
             href={alternatePath}
+            onClick={(event) => {
+              if (page !== 'not-found') event.currentTarget.hash = window.location.hash;
+            }}
             hrefLang={alternateLocale}
             className="locale-switch"
             aria-label={translate('nav.switchLocale')}

@@ -94,6 +94,9 @@ export function createReactorScene({
     geometries.forEach((geometry) => geometry.dispose());
     materials.forEach((material) => material.dispose());
     textures.forEach((texture) => texture.dispose());
+    // A theme change reuses this canvas. Clear texture unpack flags before
+    // the next renderer initializes its 3D textures on the same WebGL context.
+    if (!renderer.getContext().isContextLost()) renderer.resetState();
     renderer.dispose();
   }
 

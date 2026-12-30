@@ -1,0 +1,204 @@
+.section {
+  border-bottom: 1px solid var(--line-color);
+  background: var(--canvas);
+}
+
+.section a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.section a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.section a svg {
+  display: inline-block;
+  vertical-align: -2px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(380px, 4fr) minmax(0, 6fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+
+.templates {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.option {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  min-height: 56px;
+  cursor: pointer;
+  border: 1px solid var(--line-color);
+  border-radius: 8px;
+  background: var(--paper);
+  font-weight: 600;
+}
+
+.option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.option svg:last-child {
+  margin-left: auto;
+}
+
+.option:hover,
+.option:has(:checked) {
+  border-color: var(--primary);
+}
+
+.option:has(:checked) {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, var(--paper));
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.preview {
+  min-width: 0;
+  border: 1px solid var(--line-color);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.terminal {
+  background: var(--dark-canvas);
+  color: var(--dark-text);
+}
+
+.toolbar,
+.toolbar > span,
+.toolbar button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.toolbar {
+  justify-content: space-between;
+  background: var(--dark-paper);
+  border-bottom: 1px solid var(--dark-line);
+  padding: 6px 22px;
+}
+
+.toolbar button {
+  min-height: 42px;
+  cursor: pointer;
+  color: #79dfff;
+  font-size: 14px;
+}
+
+.toolbar button:hover {
+  color: white;
+}
+
+.toolbar button:focus-visible {
+  outline: 2px solid #79dfff;
+  outline-offset: 2px;
+}
+
+.terminal pre {
+  margin: 0;
+  padding: 20px 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.95;
+}
+
+.flag {
+  white-space: nowrap;
+  color: #a6cfff;
+}
+
+.command::before {
+  content: '$ ';
+  color: #6bddfd;
+  user-select: none;
+}
+
+.manual {
+  padding: 0 24px 20px;
+  color: var(--dark-text);
+}
+
+.result {
+  padding: 18px 24px;
+  color: var(--muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.result code {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.result a {
+  display: inline-block;
+  margin-top: 10px;
+}
+
+@media (max-width: 920px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .templates {
+    gap: 8px;
+  }
+
+  .option {
+    min-height: 48px;
+    gap: 6px;
+    padding: 10px;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .option svg {
+    width: 16px;
+  }
+
+  .toolbar,
+  .manual,
+  .result,
+  .terminal pre {
+    padding-inline: 14px;
+  }
+
+  .terminal pre {
+    font-size: 12px;
+  }
+}
