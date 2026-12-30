@@ -1,56 +1,160 @@
-# Orionis Framework Web
+<p align="center">
+  <a href="https://orionis-framework.com/">
+    <img src="https://raw.githubusercontent.com/orionis-framework/.github/main/profile/assets/orionis.jpg" width="100%" alt="Orionis Framework — Cosmo reaches for a shooting star" />
+  </a>
+</p>
 
-Official bilingual landing page for Orionis Framework.
+<p align="center">
+  <strong>The official Orionis Framework website</strong><br />
+  Follow an HTTP request in 3D and explore Python examples in English and Spanish.
+</p>
 
-## Runtime
+<p align="center">
+  <a href="#installation"><strong>Run locally</strong></a> &nbsp;&nbsp;
+  <a href="https://orionis-framework.com/en/"><strong>In English</strong></a> &nbsp;&nbsp;
+  <a href="https://orionis-framework.com/es/"><strong>En español</strong></a> &nbsp;&nbsp;
+  <a href="https://github.com/orionis-framework/framework"><strong>Framework</strong></a> &nbsp;&nbsp;
+  <a href="https://docs.orionis-framework.com/en/getting-started/"><strong>Documentation</strong></a> &nbsp;&nbsp;
+  <a href="#contributing"><strong>Contributing</strong></a>
+</p>
 
-Use Node.js 24 LTS (>=24.15.0). Node.js 22 (>=22.22.2) and Node.js >=26 are also supported.
-Install the locked dependencies with `npm ci` and start development with `npm run dev`.
-Run `npm run build` followed by `npm run preview` to browse the static export at `http://127.0.0.1:4173`. The preview serves the exported 404 page for missing browser routes. Override the address with `HOST` and `PORT` or with `npm run preview -- --host <host> --port <port>`.
+<p align="center">
+  <a href="package.json"><img src="https://img.shields.io/badge/Node.js-24-007b91?style=flat-square&amp;labelColor=152746&amp;logo=nodedotjs&amp;logoColor=white" alt="Node.js 24 for development and deployment" /></a>
+  <a href="next.config.mjs"><img src="https://img.shields.io/badge/Next.js-16-26659a?style=flat-square&amp;labelColor=152746&amp;logo=nextdotjs&amp;logoColor=white" alt="Next.js 16 static export" /></a>
+  <a href="https://github.com/orionis-framework/web/actions/workflows/deploy-pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/orionis-framework/web/deploy-pages.yml?branch=master&amp;label=Pages&amp;style=flat-square&amp;labelColor=152746" alt="GitHub Pages deployment on master" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-ffce54?style=flat-square&amp;labelColor=152746" alt="MIT license" /></a>
+</p>
 
-## Dependency Compatibility
+## Installation
 
-TypeScript 7 provides `tsc`; the official TypeScript 6 compatibility package supplies the API required by Next.js and ESLint.
-ESLint 10 uses the official Next.js Core Web Vitals and React Hooks plugins directly, alongside TypeScript ESLint, ESLint React, import-x, and the maintained jsx-a11y-x accessibility plugin. This keeps the lint toolchain current without incompatible legacy plugin peers.
-Run `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` to validate changes.
-Run `npm audit --audit-level=low` after `npm ci` to check the locked dependency tree with the same threshold as the Pages build. `minimatch` is overridden to `^11.0.3` to address GHSA-g3hv-75wg-m249 while the lint dependencies still request v10. ESLint loads the CommonJS entry of `eslint-plugin-import-x` because its ESM entry imports the removed `makeRe` API; the affected `no-internal-modules` rule is not enabled. Remove this workaround when upstream supports minimatch v11.
-The reviewed install scripts for `@parcel/watcher`, `@swc/core`, and `unrs-resolver` are explicitly denied. Supported platforms use their packaged native binaries; optional source-build/download fallbacks are unnecessary for this project.
-After building, run `npm run check:links` to verify exported pages, assets, and anchors. Run `npm run check:links:external` to also check external destinations over HTTP and confirm that links to sections of the official documentation land on existing anchors.
-Vitest covers code-tab navigation and copying, the ASGI/RSGI selector, project statistics (including partial API failures), and accessible lifecycle navigation without WebGL in both languages.
+Install [Node.js](https://nodejs.org/en/download) 24 (at least 24.15.0) with npm to match the GitHub Pages build.
 
-If Dependabot reports a removed manifest or an old package version, compare the alert with `package.json` and `package-lock.json` on `master`. Check that the repository dependency graph is enabled, then select **Refresh Dependabot alerts** to rescan the manifests. [Repository dependency graph](https://github.com/orionis-framework/web/network/dependencies) · [GitHub troubleshooting guide](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependency-graph-errors#my-dependencies-dont-look-right-what-can-i-do)
+```bash
+git clone https://github.com/orionis-framework/web.git
+cd web
+npm ci
+npm run dev
+```
 
-## Landing Page
+Open the local site in [English](http://localhost:3000/en/) or [Spanish](http://localhost:3000/es/). You can explore every example without installing Python.
 
-The English and Spanish routes are `/en/` and `/es/`. The landing follows the official Orionis API and documentation design tokens.
-The Three.js hero shows the Orionis processor and six modules on a graphite circuit board. The processor assembles during bootstrap. Signals travel along the board in the site's cyan for requests and gold for responses. Visitors can rotate the board, separate its layers, zoom from 72% to 185%, pause playback and select any of the five lifecycle stages. The geometry and textures are generated locally. Rendering stops while paused, offscreen, or in a hidden tab, with a lower frame rate and pixel ratio on small screens.
-The viewer reserves its layout until the first frame. Reduced motion pauses autoplay. Browsers without WebGL display a local image of the board and retain the manual lifecycle controls.
-The capability content is based on the framework package READMEs. Code examples adapt the framework's component templates. Every generator command shown or copied uses `uv run orionis` from the application directory.
-The examples cover HTTP controllers, the outbound HTTP client, realtime hubs, WebSockets, SSE, ORM, cache, jobs, MCP servers, commands, middleware, mail, tests, migrations, and facades. The Inertia section connects a Python route with Vue, React and Svelte components in the editor. Its animation pauses outside the viewport and respects reduced motion. The outbound example requires a `catalog` profile for an allowed HTTPS origin that accepts HTTP QUERY. The landing links to the configuration and testing guide in each language. The ORM query runs inside an async function in a configured Orionis application with a database.
-The OpenAPI section shows a public `POST /quote` operation and its success and validation responses. The examples are static and send no requests. In an Orionis 1.17.0 application, add `docs="/docs"` to the existing `withRouting()` call, copy the route to `routes/api.py` and start the app with `uv run orionis serve`. Swagger UI at `/docs` reads `/openapi.json` from that app. The queue example uses the database connection and requires the queue tables from `uv run orionis queue:migrate`.
+To build a Python application with Orionis, follow the [installation guide](https://docs.orionis-framework.com/en/getting-started/installation/) or the [guía de instalación](https://docs.orionis-framework.com/es/getting-started/installation/).
 
-Create an application with `uvx --from orionis-installer orionis new`. From the new project directory, run `uv run orionis reactor` to browse commands, inspect their arguments and run them. The site includes a controller command preview with interactive flags.
+## Follow a request
 
-Titillium Web and JetBrains Mono are bundled locally in `src/app/fonts`; their OFL licenses are included in `public/licenses` and the static export. No font CDN is required at build time or in the browser.
-The footer links to GitHub and PyPI in the static export. The browser fetches the star count and latest release from their official APIs with `no-store`. Each card displays its confirmed value or keeps the source link if the lookup fails.
-Canonical URLs, language alternatives, Open Graph, Twitter previews, and the sitemap are generated for both languages. Social previews use the local `public/images/seo/seo.png` image.
+On the home page, select **Request** to pause the animation. Choose **Separate layers** to see how Granian, the HTTP kernel and the service container fit together. Select **Response** to follow the signal back across the board.
 
-## Search Indexing
+<p align="center">
+  <a href="https://orionis-framework.com/en/">
+    <img src="public/images/architecture-board.webp" width="620" alt="Orionis processor connected to HTTP, Realtime, MCP, ORM, Cache and Queues on the interactive circuit board" />
+  </a>
+</p>
 
-`public/robots.txt` allows crawlers and advertises `https://orionis-framework.com/sitemap.xml`. The static export includes readable content without requiring JavaScript, localized canonical URLs, and `index, follow` metadata. Tests cover the crawler permissions and indexing metadata, and deployment verifies that the exported robots.txt matches the source file.
+The [Three.js scene](src/components/architecture/) runs through three requests between startup and shutdown. Cyan traces mark requests and gold traces mark responses. The animation pauses when you prefer reduced motion. Without WebGL, you can still select all five stages on the static view.
 
-Keep `/robots.txt`, `/sitemap.xml`, `/en/`, and `/es/` publicly accessible over HTTPS with HTTP 200 responses. Each documentation/API subdomain needs its own crawl policy and sitemap. For project sub-path deployments, serve robots.txt at the host root and update its sitemap URL to the deployed sitemap.
+[HTTP pipeline](https://orionis-framework.com/en/#architecture) · [Flujo HTTP en español](https://orionis-framework.com/es/#architecture)
 
-## Third-Party Assets
+## Your first edit
 
-The HTTP diagram links to Granian, the upstream HTTP server.
-The upstream BSD-3-Clause notice is preserved in `public/licenses/granian-BSD-3-Clause.txt` and linked from the footer.
+Try rewriting the **Request** description on the board. Change the value of `Home.scene.steps.request.description` in both translation files.
 
-## Static Deployment
+- [en.json](src/i18n/messages/en.json) · “The request passes through middleware on its way to the controller.”
+- [es.json](src/i18n/messages/es.json) · “La solicitud pasa por el middleware antes de llegar al controlador.”
 
-`npm run build` exports the website to `out`. Serve this directory with a static host; no Next.js server is needed in production.
-Set `NEXT_PUBLIC_BASE_PATH` before building when publishing under a project sub-path. Public asset URLs and locale links respect this setting.
-Publish only `out/`. Source files, tests, dependency directories, local environment files, caches, and validation reports are not deployment artifacts. Generated files and local tooling output are excluded from Git by `.gitignore`.
+Select **Request** on `/en/` and **Solicitud** on `/es/` to compare the two descriptions. Run the [scene tests](src/components/architecture-scene.test.tsx) to check navigation in both languages, including the fallback without WebGL.
 
-The GitHub Pages workflow runs on pushes to `master` or manual dispatch. It installs the locked dependencies with npm on Node.js 24, audits every dependency, checks formatting, types, lint and tests, builds Next.js, validates the exported pages and assets, and deploys `out` to the `github-pages` environment.
-The custom-domain build uses an empty base path and copies `public/CNAME` containing `orionis-framework.com` into the export. In the repository settings, select **GitHub Actions** as the Pages source, set the custom domain, configure its DNS records, and enable HTTPS. A CNAME file alone does not configure DNS or GitHub Pages settings.
+```bash
+npm test -- src/components/architecture-scene.test.tsx
+```
+
+## Explore the website
+
+| Try it on the site                                                                     | Live examples                                                                                                           |
+| :------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| **Inertia** · Follow `/project` from a Python route to Vue, React or Svelte.           | [English](https://orionis-framework.com/en/#inertia) · [Español](https://orionis-framework.com/es/#inertia)             |
+| **Code examples** · Copy a controller, a realtime hub or a queued job.                 | [English](https://orionis-framework.com/en/#examples) · [Español](https://orionis-framework.com/es/#examples)           |
+| **Reactor** · Toggle `--invoke` and `--api` to preview the `Order` controller command. | [English](https://orionis-framework.com/en/#reactor) · [Español](https://orionis-framework.com/es/#reactor)             |
+| **OpenAPI** · Compare the `200` and `422` responses for `POST /quote`.                 | [English](https://orionis-framework.com/en/#openapi) · [Español](https://orionis-framework.com/es/#openapi)             |
+| **HTTP benchmarks** · Change the worker count to compare throughput and latency.       | [English](https://orionis-framework.com/en/#benchmarks) · [Español](https://orionis-framework.com/es/#benchmarks)       |
+| **Cosmo** · Filter the gallery and download the Orionis mascot artwork.                | [English](https://orionis-framework.com/en/cosmo/#gallery) · [Español](https://orionis-framework.com/es/cosmo/#gallery) |
+
+<details>
+<summary><strong>Running the Python examples</strong></summary>
+
+The website displays the [code samples](src/content/code-samples.ts) and [Inertia components](src/content/inertia-samples.ts) without sending sample requests.
+
+Create an application with `uvx --from orionis-installer orionis new`. From the new project directory, browse commands with `uv run orionis reactor` or run a command directly with `uv run orionis <command>`.
+
+- **OpenAPI** · Add `docs="/docs"` to `withRouting()` in `bootstrap/app.py`, copy the quote route into `routes/api.py` and run `uv run orionis serve`. Swagger UI at `/docs` reads `/openapi.json` from your app.
+- **HTTP client** · Configure a `catalog` profile in `config/http_client.py` for an allowed HTTPS origin that accepts `QUERY`.
+- **Database** · Run the ORM query inside an async function with a configured database. For the database queue, create its tables with `uv run orionis queue:migrate`.
+
+</details>
+
+## Static deployment
+
+Build the static site, check its pages, assets and anchors, then preview the same files that GitHub Pages serves.
+
+```bash
+npm run build
+npm run check:links
+npm run preview
+```
+
+Open [the preview](http://127.0.0.1:4173/) and try a missing page to see the exported 404. To change the address, set `HOST` and `PORT` or run `npm run preview -- --host 127.0.0.1 --port 8080`. Run `npm run check:links:external` after building to check external URLs and documentation anchors too.
+
+The [Pages workflow](.github/workflows/deploy-pages.yml) runs on pushes to `master` and on manual dispatch. It validates both languages and deploys only `out/`. Any static host can serve this directory without a Next.js server.
+
+<details>
+<summary><strong>Hosting, indexing and live data</strong></summary>
+
+- **Domain** · The production build leaves `NEXT_PUBLIC_BASE_PATH` empty and copies [CNAME](public/CNAME) into the export. Configure GitHub Actions as the Pages source, the custom domain, DNS and HTTPS separately. For a project subpath, set `NEXT_PUBLIC_BASE_PATH` before building.
+- **Search** · Keep [robots.txt](https://orionis-framework.com/robots.txt), [sitemap.xml](https://orionis-framework.com/sitemap.xml), `/en/` and `/es/` reachable over HTTPS. For a subpath deployment, serve [robots.txt](public/robots.txt) at the host root and update its sitemap URL. [Site metadata](src/lib/site.ts) defines canonical URLs, language alternatives and social previews.
+- **Live data** · The [benchmarks](src/components/benchmark-section.tsx) load [published results](https://github.com/orionis-framework/framework/tree/1.x/benchmarks/results) with a [local snapshot](src/content/benchmark-summary.json) as a fallback. The [footer](src/components/project-stats.tsx) keeps its GitHub and PyPI links available if either API fails.
+
+</details>
+
+## Repositories
+
+- **Core and starters** · [Framework](https://github.com/orionis-framework/framework) · [Installer](https://github.com/orionis-framework/installer) · [Application templates](https://github.com/orionis-framework/skeleton)
+- **Client tools** · [Vite plugin](https://github.com/orionis-framework/plugin-vite) · [Realtime client](https://github.com/orionis-framework/realtime-client) · [MCP Inspector](https://github.com/orionis-framework/mcp-inspector)
+- **Documentation and web** · [Guides](https://github.com/orionis-framework/docs) · [API reference](https://api.orionis-framework.com/) · [Cosmo artwork](design/cosmo/README.md)
+
+## Contributing
+
+Start with the [home page](src/components/home-page.tsx), [translations](src/i18n/messages/) or [feature descriptions](src/content/features.ts). Before opening a pull request against `master`, review both languages and run the Pages checks.
+
+```bash
+npm audit --audit-level=low
+npm run typecheck
+npm run format:check
+npm run lint
+npm test
+npm run build
+npm run check:links
+```
+
+<details>
+<summary><strong>Dependency compatibility and third-party assets</strong></summary>
+
+- **Node.js** · [The supported versions](package.json) are `^22.22.2 || ^24.15.0 || >=26.0.0`.
+- **TypeScript** · TypeScript 7 supplies `tsc`. The TypeScript 6 compatibility package provides the API that Next.js and ESLint use.
+- **ESLint** · [The lint configuration](eslint.config.mjs) loads the Next.js and React Hooks plugins directly. The `minimatch` override requires `^11.0.3` for GHSA-g3hv-75wg-m249. Keep the CommonJS entry for `eslint-plugin-import-x` and leave `no-internal-modules` disabled until the plugin supports minimatch 11 without `makeRe`.
+- **Native binaries** · [package.json](package.json) disables install scripts for `@parcel/watcher`, `@swc/core` and `unrs-resolver`. Supported platforms use their packaged binaries.
+- **Dependabot** · If an alert refers to an old version or a removed manifest, compare it with [package.json](package.json) and [package-lock.json](package-lock.json) on `master`. Check the [dependency graph](https://github.com/orionis-framework/web/network/dependencies) and follow [GitHub’s troubleshooting guide](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependency-graph-errors#my-dependencies-dont-look-right-what-can-i-do) to refresh the alerts.
+- **Assets** · The site bundles [Titillium Web and JetBrains Mono](src/app/fonts/) locally. The export includes their [OFL licenses](public/licenses/) and the [Granian BSD-3-Clause notice](public/licenses/granian-BSD-3-Clause.txt).
+
+</details>
+
+<a href="https://orionis-framework.com/en/cosmo/"><img align="right" width="78" src="public/images/cosmo/cosmo-wave.webp" alt="Meet Cosmo, the Orionis mascot" /></a>
+
+Share an idea in [Discussions](https://github.com/orgs/orionis-framework/discussions) or [report a website issue](https://github.com/orionis-framework/web/issues) with the page URL, language, browser and steps to reproduce it.
+
+[Contribution guide](https://docs.orionis-framework.com/en/contribute/guide/) · [Guía de contribución](https://docs.orionis-framework.com/es/contribute/guide/) · [Sponsor Orionis](https://github.com/sponsors/rmunate)
+
+---
+
+<p align="center">
+  Maintained by <a href="https://github.com/rmunate">Raúl Mauricio Uñate Castro</a> and the <a href="https://github.com/orionis-framework">Orionis team</a><br />
+  Released under the <a href="LICENSE">MIT license</a>.
+</p>
